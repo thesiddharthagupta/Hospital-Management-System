@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avail_badge, empty, page_head %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {{ page_head("Doctors", "Doctor profiles, specialization and availability") }}
+  <a class="btn btn-primary" href="{{ url_for('add_doctor') }}"><i class="bi bi-person-plus me-1"></i>Add Doctor</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name, specialization or ID"></div>
+  <div class="col-md-3"><select class="form-select" name="availability" onchange="this.form.submit()">
+    <option value="">All availability</option>
+    {% for a in AVAILABILITY %}<option {{ 'selected' if avail == a }}>{{ a }}</option>{% endfor %}</select></div>
+  <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-fill"><i class="bi bi-search"></i> Search</button>
+    {% if q or avail %}<a class="btn btn-outline-secondary" href="{{ url_for('doctors') }}">Clear</a>{% endif %}</div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Doctor</th><th>Specialization</th><th>Department</th><th>Contact</th><th>Fee</th><th>Availability</th><th class="text-end">Actions</th></tr></thead>
+    {% for d in doctors %}
+    <tr><td>{{ d.doctor_id|did }}</td><td class="fw-semibold">{{ d.name }}</td><td>{{ d.specialization }}</td>
+      <td>{{ d.dept_name or '-' }}</td>
+      <td>{{ d.phone }}<br><small class="text-muted">{{ d.email or '' }}</small></td>
+      <td>&#8377; {{ d.consultation_fee|money }}</td><td>{{ avail_badge(d.availability) }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-primary btn-icon" title="Edit" href="{{ url_for('edit_doctor', id=d.doctor_id) }}"><i class="bi bi-pencil"></i></a>
+        <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
+          data-url="{{ url_for('delete_doctor', id=d.doctor_id) }}" data-name="{{ d.name }}"
+          data-warn="This also deletes this doctor's appointments."><i class="bi bi-trash"></i></button></td></tr>
+    {% else %}<tr><td colspan="8">{{ empty('person-badge', 'No doctors found') }}</td></tr>{% endfor %}
+  </table>
+</div></div>
+{% endblock %}

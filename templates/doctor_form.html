@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block content %}
+{{ page_head(('Edit Doctor ' ~ (did_|did)) if edit else 'Add New Doctor', 'Doctor details, department and availability') }}
+<form method="post" class="card card-body" style="max-width:760px" novalidate>
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Doctor Name *</label>
+      <input class="form-control" name="name" required maxlength="100" placeholder="Dr. Full Name" value="{{ item.name if item }}"></div>
+    <div class="col-md-6"><label class="form-label">Specialization *</label>
+      <input class="form-control" name="specialization" required maxlength="100" value="{{ item.specialization if item }}"></div>
+    <div class="col-md-6"><label class="form-label">Phone (10 digits) *</label>
+      <input class="form-control" name="phone" data-digits required maxlength="10" inputmode="numeric" value="{{ item.phone if item }}"></div>
+    <div class="col-md-6"><label class="form-label">Email</label>
+      <input type="email" class="form-control" name="email" maxlength="100" value="{{ item.email if item and item.email }}"></div>
+    <div class="col-md-4"><label class="form-label">Department</label>
+      <select class="form-select" name="dept_id">
+        <option value="">- Not assigned -</option>
+        {% for d in depts %}<option value="{{ d.dept_id }}" {{ 'selected' if item and (item.dept_id|string) == (d.dept_id|string) }}>{{ d.dept_name }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label">Availability *</label>
+      <select class="form-select" name="availability" required>
+        {% for a in AVAILABILITY %}<option {{ 'selected' if item and item.availability == a }}>{{ a }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label">Consultation Fee (&#8377;) *</label>
+      <input type="number" step="0.01" min="0" class="form-control" name="consultation_fee" required value="{{ item.consultation_fee if item else '0' }}"></div>
+  </div>
+  <div class="mt-4">
+    <button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>{{ 'Update' if edit else 'Save' }} Doctor</button>
+    <a class="btn btn-light" href="{{ url_for('doctors') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

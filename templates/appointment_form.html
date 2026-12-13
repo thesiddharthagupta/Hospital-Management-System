@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block content %}
+{{ page_head(('Edit Appointment ' ~ (appt_id|aid)) if edit else 'Book Appointment', 'Connect a patient with a doctor') }}
+<form method="post" class="card card-body" style="max-width:760px" novalidate>
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Patient *</label>
+      <select class="form-select" name="patient_id" required>
+        <option value="">Select patient</option>
+        {% for p in patients %}<option value="{{ p.patient_id }}" {{ 'selected' if item and (item.patient_id|string) == (p.patient_id|string) }}>{{ p.name }} ({{ p.patient_id|pid }})</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6"><label class="form-label">Doctor *</label>
+      <select class="form-select" name="doctor_id" required>
+        <option value="">Select doctor</option>
+        {% for d in doctors %}
+        {% set is_sel = item and (item.doctor_id|string) == (d.doctor_id|string) %}
+        <option value="{{ d.doctor_id }}" {{ 'selected' if is_sel }} {{ 'disabled' if d.availability != 'Available' and not is_sel }}>
+          {{ d.name }} - {{ d.specialization }}{{ '' if d.availability == 'Available' else ' (' ~ d.availability ~ ')' }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label">Date *</label>
+      <input type="date" class="form-control" name="appointment_date" required {{ 'min=' ~ today if not edit }} value="{{ item.appointment_date|iso if item }}"></div>
+    <div class="col-md-4"><label class="form-label">Time *</label>
+      <input type="time" class="form-control" name="appointment_time" required value="{{ item.appointment_time|tval if item }}"></div>
+    <div class="col-md-4"><label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        {% for s in APPT_STATUS %}<option {{ 'selected' if item and item.status == s }}>{{ s }}</option>{% endfor %}
+      </select></div>
+    <div class="col-12"><label class="form-label">Reason / Symptoms</label>
+      <textarea class="form-control" name="reason" rows="2" maxlength="255">{{ item.reason if item and item.reason }}</textarea></div>
+  </div>
+  <div class="mt-4">
+    <button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>{{ 'Update' if edit else 'Book' }} Appointment</button>
+    <a class="btn btn-light" href="{{ url_for('appointments') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

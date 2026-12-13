@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty, page_head %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {{ page_head("Patients", "Register, search and manage patient records") }}
+  <a class="btn btn-primary" href="{{ url_for('add_patient') }}"><i class="bi bi-person-plus me-1"></i>Add Patient</a>
+</div>
+<form class="input-group search-bar mb-3" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search by patient name or ID (e.g. Rahul or P001)">
+  <button class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+  {% if q %}<a class="btn btn-outline-secondary" href="{{ url_for('patients') }}">Clear</a>{% endif %}
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Blood</th><th>Address</th><th class="text-end">Actions</th></tr></thead>
+    {% for p in patients %}
+    <tr>
+      <td>{{ p.patient_id|pid }}</td>
+      <td><a class="fw-semibold" href="{{ url_for('patient_detail', id=p.patient_id) }}">{{ p.name }}</a></td>
+      <td>{{ p.age }}</td><td>{{ p.gender }}</td><td>{{ p.phone }}</td>
+      <td><span class="badge-soft b-red">{{ p.blood_group }}</span></td>
+      <td class="text-muted">{{ p.address }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary btn-icon" title="View" href="{{ url_for('patient_detail', id=p.patient_id) }}"><i class="bi bi-eye"></i></a>
+        <a class="btn btn-sm btn-outline-primary btn-icon" title="Edit" href="{{ url_for('edit_patient', id=p.patient_id) }}"><i class="bi bi-pencil"></i></a>
+        <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
+          data-url="{{ url_for('delete_patient', id=p.patient_id) }}" data-name="{{ p.name }}"
+          data-warn="This also deletes the patient's appointments and bills."><i class="bi bi-trash"></i></button>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="8">{{ empty('people', 'No patients found') }}</td></tr>{% endfor %}
+  </table>
+</div></div>
+{% endblock %}

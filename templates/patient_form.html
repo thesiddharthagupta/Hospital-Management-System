@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block content %}
+{{ page_head(('Edit Patient ' ~ (pid_|pid)) if edit else 'Add New Patient', 'Fill in the patient details') }}
+<form method="post" class="card card-body" style="max-width:760px" novalidate>
+  <div class="row g-3">
+    <div class="col-md-8"><label class="form-label">Full Name *</label>
+      <input class="form-control" name="name" required minlength="2" maxlength="100" value="{{ item.name if item }}"></div>
+    <div class="col-md-4"><label class="form-label">Age *</label>
+      <input type="number" class="form-control" name="age" min="0" max="120" required value="{{ item.age if item }}"></div>
+    <div class="col-md-4"><label class="form-label">Gender *</label>
+      <select class="form-select" name="gender" required>
+        <option value="">Select</option>
+        {% for g in GENDERS %}<option {{ 'selected' if item and item.gender == g }}>{{ g }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label">Phone (10 digits) *</label>
+      <input class="form-control" name="phone" data-digits required maxlength="10" inputmode="numeric" value="{{ item.phone if item }}"></div>
+    <div class="col-md-4"><label class="form-label">Blood Group *</label>
+      <select class="form-select" name="blood_group" required>
+        <option value="">Select</option>
+        {% for b in BLOOD_GROUPS %}<option {{ 'selected' if item and item.blood_group == b }}>{{ b }}</option>{% endfor %}
+      </select></div>
+    <div class="col-12"><label class="form-label">Address *</label>
+      <textarea class="form-control" name="address" rows="2" required maxlength="255">{{ item.address if item }}</textarea></div>
+  </div>
+  <div class="mt-4">
+    <button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>{{ 'Update' if edit else 'Save' }} Patient</button>
+    <a class="btn btn-light" href="{{ url_for('patients') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

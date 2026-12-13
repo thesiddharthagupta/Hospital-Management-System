@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import appt_badge, empty, page_head %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {{ page_head("Appointments", "Book, track and update patient appointments") }}
+  <a class="btn btn-primary" href="{{ url_for('add_appointment') }}"><i class="bi bi-calendar-plus me-1"></i>Book Appointment</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search patient, doctor or appointment ID"></div>
+  <div class="col-md-3"><select class="form-select" name="status" onchange="this.form.submit()">
+    <option value="">All status</option>{% for s in APPT_STATUS %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input type="date" class="form-control" name="date" value="{{ on_date }}" onchange="this.form.submit()"></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill"><i class="bi bi-search"></i></button>
+    {% if q or status or on_date %}<a class="btn btn-outline-secondary" href="{{ url_for('appointments') }}">Clear</a>{% endif %}</div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date &amp; Time</th><th>Reason</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    {% for a in appointments %}
+    <tr><td>{{ a.appointment_id|aid }}</td>
+      <td><a href="{{ url_for('patient_detail', id=a.patient_id) }}">{{ a.patient_name }}</a></td>
+      <td>{{ a.doctor_name }}<br><small class="text-muted">{{ a.specialization }}</small></td>
+      <td>{{ a.appointment_date|fdate }}<br><small class="text-muted">{{ a.appointment_time|ftime }}</small></td>
+      <td class="text-muted">{{ a.reason or '-' }}</td><td>{{ appt_badge(a.status) }}</td>
+      <td class="text-end text-nowrap">
+        {% if a.status == 'Scheduled' %}
+        <form class="d-inline" method="post" action="{{ url_for('appointment_status', id=a.appointment_id) }}">
+          <input type="hidden" name="status" value="Completed">
+          <button class="btn btn-sm btn-outline-success btn-icon" title="Mark completed"><i class="bi bi-check2-circle"></i></button></form>
+        <form class="d-inline" method="post" action="{{ url_for('appointment_status', id=a.appointment_id) }}" data-confirm="Cancel this appointment?">
+          <input type="hidden" name="status" value="Cancelled">
+          <button class="btn btn-sm btn-outline-warning btn-icon" title="Cancel appointment"><i class="bi bi-x-circle"></i></button></form>
+        {% endif %}
+        {% if a.status == 'Completed' %}
+        <a class="btn btn-sm btn-outline-secondary btn-icon" title="Generate bill" href="{{ url_for('add_bill', appointment_id=a.appointment_id) }}"><i class="bi bi-receipt"></i></a>
+        {% endif %}
+        <a class="btn btn-sm btn-outline-primary btn-icon" title="Edit" href="{{ url_for('edit_appointment', id=a.appointment_id) }}"><i class="bi bi-pencil"></i></a>
+        <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
+          data-url="{{ url_for('delete_appointment', id=a.appointment_id) }}" data-name="appointment {{ a.appointment_id|aid }}"
+          data-warn="Linked bills are kept but lose the appointment link."><i class="bi bi-trash"></i></button>
+      </td></tr>
+    {% else %}<tr><td colspan="7">{{ empty('calendar-x', 'No appointments found') }}</td></tr>{% endfor %}
+  </table>
+</div></div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import appt_badge, pay_badge, empty %}
+{% block content %}
+<a href="{{ url_for('patients') }}" class="small"><i class="bi bi-arrow-left"></i> All patients</a>
+<div class="card card-body my-3">
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <div>
+      <h4 class="mb-1">{{ patient.name }} <small class="text-muted">{{ patient.patient_id|pid }}</small></h4>
+      <div class="text-muted">{{ patient.age }} yrs &middot; {{ patient.gender }} &middot; {{ patient.phone }} &middot;
+        <span class="badge-soft b-red">{{ patient.blood_group }}</span></div>
+      <div class="text-muted"><i class="bi bi-geo-alt"></i> {{ patient.address }}</div>
+    </div>
+    <div class="d-flex gap-2 align-items-start">
+      <a class="btn btn-primary" href="{{ url_for('add_appointment', patient_id=patient.patient_id) }}"><i class="bi bi-calendar-plus me-1"></i>Book Appointment</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('edit_patient', id=patient.patient_id) }}"><i class="bi bi-pencil me-1"></i>Edit</a>
+    </div>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Appointment History</div><div class="table-responsive">
+    <table class="table align-middle mb-0"><thead><tr><th>Date</th><th>Doctor</th><th>Status</th></tr></thead>
+    {% for a in appts %}<tr><td>{{ a.appointment_date|fdate }}<br><small class="text-muted">{{ a.appointment_time|ftime }}</small></td>
+      <td>{{ a.doctor_name }}</td><td>{{ appt_badge(a.status) }}</td></tr>
+    {% else %}<tr><td colspan="3">{{ empty('calendar-x', 'No appointments') }}</td></tr>{% endfor %}</table></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Bills</div><div class="table-responsive">
+    <table class="table align-middle mb-0"><thead><tr><th>Bill</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+    {% for b in bills %}<tr><td><a href="{{ url_for('view_bill', id=b.bill_id) }}">{{ b.bill_id|bid }}</a></td>
+      <td>{{ b.bill_date|fdate }}</td><td>&#8377; {{ b.total_amount|money }}</td><td>{{ pay_badge(b.payment_status) }}</td></tr>
+    {% else %}<tr><td colspan="4">{{ empty('receipt', 'No bills') }}</td></tr>{% endfor %}</table></div></div></div>
+</div>
+{% endblock %}

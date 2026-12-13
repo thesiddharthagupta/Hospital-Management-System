@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pay_badge, empty, page_head %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {{ page_head("Billing", "Generate bills and track payments") }}
+  <a class="btn btn-primary" href="{{ url_for('add_bill') }}"><i class="bi bi-receipt-cutoff me-1"></i>Generate Bill</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Total bills</small><div class="fs-4 fw-bold">{{ totals.bills }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Total billed</small><div class="fs-4 fw-bold">&#8377; {{ totals.billed|money }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Collected</small><div class="fs-4 fw-bold text-success">&#8377; {{ totals.paid|money }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Pending</small><div class="fs-4 fw-bold text-warning">&#8377; {{ totals.pending|money }}</div></div></div></div>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by patient name or bill ID"></div>
+  <div class="col-md-3"><select class="form-select" name="status" onchange="this.form.submit()">
+    <option value="">All payments</option>{% for s in PAY_STATUS %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-fill"><i class="bi bi-search"></i> Search</button>
+    {% if q or status %}<a class="btn btn-outline-secondary" href="{{ url_for('bills') }}">Clear</a>{% endif %}</div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Bill</th><th>Patient</th><th>Date</th><th>Total</th><th>Payment</th><th class="text-end">Actions</th></tr></thead>
+    {% for b in bills %}
+    <tr><td><a class="fw-semibold" href="{{ url_for('view_bill', id=b.bill_id) }}">{{ b.bill_id|bid }}</a></td>
+      <td>{{ b.patient_name }}</td><td>{{ b.bill_date|fdate }}</td>
+      <td class="fw-semibold">&#8377; {{ b.total_amount|money }}</td>
+      <td>{{ pay_badge(b.payment_status) }}{% if b.payment_method %} <small class="text-muted">{{ b.payment_method }}</small>{% endif %}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary btn-icon" title="View / print" href="{{ url_for('view_bill', id=b.bill_id) }}"><i class="bi bi-eye"></i></a>
+        <a class="btn btn-sm btn-outline-primary btn-icon" title="Edit" href="{{ url_for('edit_bill', id=b.bill_id) }}"><i class="bi bi-pencil"></i></a>
+        <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
+          data-url="{{ url_for('delete_bill', id=b.bill_id) }}" data-name="bill {{ b.bill_id|bid }}" data-warn=""><i class="bi bi-trash"></i></button>
+      </td></tr>
+    {% else %}<tr><td colspan="6">{{ empty('receipt', 'No bills found') }}</td></tr>{% endfor %}
+  </table>
+</div></div>
+{% endblock %}

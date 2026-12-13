@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block content %}
+{{ page_head('Edit Department' if edit else 'Add New Department', 'Department name, location and description') }}
+<form method="post" class="card card-body" style="max-width:640px" novalidate>
+  <div class="mb-3"><label class="form-label">Department Name *</label>
+    <input class="form-control" name="dept_name" required maxlength="100" value="{{ item.dept_name if item }}"></div>
+  <div class="mb-3"><label class="form-label">Location</label>
+    <input class="form-control" name="location" maxlength="100" placeholder="e.g. Block A, Floor 2" value="{{ item.location if item and item.location }}"></div>
+  <div class="mb-3"><label class="form-label">Description</label>
+    <textarea class="form-control" name="description" rows="2" maxlength="255">{{ item.description if item and item.description }}</textarea></div>
+  <div><button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>{{ 'Update' if edit else 'Save' }} Department</button>
+    <a class="btn btn-light" href="{{ url_for('departments') }}">Cancel</a></div>
+</form>
+{% endblock %}

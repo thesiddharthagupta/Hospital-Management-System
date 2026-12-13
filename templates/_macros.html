@@ -1,0 +1,24 @@
+{% macro appt_badge(s) -%}
+  {%- if s == 'Completed' %}<span class="badge-soft b-green">Completed</span>
+  {%- elif s == 'Cancelled' %}<span class="badge-soft b-red">Cancelled</span>
+  {%- else %}<span class="badge-soft b-blue">Scheduled</span>{% endif -%}
+{%- endmacro %}
+
+{% macro avail_badge(s) -%}
+  {%- if s == 'Available' %}<span class="badge-soft b-green">Available</span>
+  {%- elif s == 'On Leave' %}<span class="badge-soft b-amber">On Leave</span>
+  {%- else %}<span class="badge-soft b-red">Not Available</span>{% endif -%}
+{%- endmacro %}
+
+{% macro pay_badge(s) -%}
+  {%- if s == 'Paid' %}<span class="badge-soft b-green">Paid</span>
+  {%- else %}<span class="badge-soft b-amber">Pending</span>{% endif -%}
+{%- endmacro %}
+
+{% macro empty(icon, text) -%}
+  <div class="empty"><i class="bi bi-{{ icon }}"></i>{{ text }}</div>
+{%- endmacro %}
+
+{% macro page_head(title, subtitle) -%}
+  <div class="mb-4"><h3 class="page-title">{{ title }}</h3><p class="page-sub">{{ subtitle }}</p></div>
+{%- endmacro %}

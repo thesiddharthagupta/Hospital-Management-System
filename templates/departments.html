@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty, page_head %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {{ page_head("Departments", "Hospital departments and their doctors") }}
+  <a class="btn btn-primary" href="{{ url_for('add_department') }}"><i class="bi bi-plus-lg me-1"></i>Add Department</a>
+</div>
+<div class="row g-3">
+  {% for d in departments %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100"><div class="card-body d-flex flex-column">
+      <div class="d-flex justify-content-between">
+        <h5 class="mb-1"><a href="{{ url_for('department_detail', id=d.dept_id) }}">{{ d.dept_name }}</a></h5>
+        <span class="badge-soft b-blue">{{ d.doctor_count }} doctor{{ '' if d.doctor_count == 1 else 's' }}</span>
+      </div>
+      <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> {{ d.location or 'Location not set' }}</div>
+      <p class="mb-3">{{ d.description or 'No description' }}</p>
+      <div class="mt-auto d-flex gap-2">
+        <a class="btn btn-sm btn-primary flex-fill" href="{{ url_for('department_detail', id=d.dept_id) }}"><i class="bi bi-person-gear me-1"></i>Doctors</a>
+        <a class="btn btn-sm btn-outline-primary btn-icon" title="Edit" href="{{ url_for('edit_department', id=d.dept_id) }}"><i class="bi bi-pencil"></i></a>
+        <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
+          data-url="{{ url_for('delete_department', id=d.dept_id) }}" data-name="{{ d.dept_name }}"
+          data-warn="Doctors in this department will stay but become unassigned."><i class="bi bi-trash"></i></button>
+      </div>
+    </div></div>
+  </div>
+  {% else %}<div class="col-12"><div class="card">{{ empty('diagram-3', 'No departments yet') }}</div></div>{% endfor %}
+</div>
+{% endblock %}

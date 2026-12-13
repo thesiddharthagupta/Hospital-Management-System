@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Hospital Management System{% endblock %}</title>
+  <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/bootstrap-icons.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-icon"><i class="bi bi-hospital"></i></div>
+    <div class="brand-name">MediCare HMS<small>Hospital Management</small></div>
+  </div>
+  <nav class="nav-menu">
+    <div class="nav-label">Main</div>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <div class="nav-label">Management</div>
+    <a href="{{ url_for('patients') }}" class="{{ 'active' if 'patient' in ep }}"><i class="bi bi-people"></i> Patients</a>
+    <a href="{{ url_for('doctors') }}" class="{{ 'active' if 'doctor' in ep }}"><i class="bi bi-person-badge"></i> Doctors</a>
+    <a href="{{ url_for('departments') }}" class="{{ 'active' if 'department' in ep or ep == 'assign_doctor' or ep == 'unassign_doctor' }}"><i class="bi bi-diagram-3"></i> Departments</a>
+    <a href="{{ url_for('appointments') }}" class="{{ 'active' if 'appointment' in ep }}"><i class="bi bi-calendar2-check"></i> Appointments</a>
+    <a href="{{ url_for('bills') }}" class="{{ 'active' if 'bill' in ep }}"><i class="bi bi-receipt"></i> Billing</a>
+    <div class="nav-label">DBMS</div>
+    <a href="{{ url_for('reports') }}" class="{{ 'active' if ep == 'reports' }}"><i class="bi bi-database"></i> SQL &amp; Reports</a>
+  </nav>
+  <div class="sidebar-foot">
+    <a href="{{ url_for('logout') }}" class="btn btn-outline-primary w-100"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
+  </div>
+</aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="main">
+  <header class="topbar">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-primary d-lg-none" id="sidebarToggle" aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+      <span class="fw-semibold text-primary d-none d-sm-inline"><i class="bi bi-heart-pulse me-1"></i>Caring for you, every day</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <div class="text-end d-none d-sm-block lh-sm">
+        <div class="fw-semibold">{{ session.admin_name }}</div><small class="text-muted">Administrator</small>
+      </div>
+      <div class="avatar">{{ (session.admin_name or 'A')[0] }}</div>
+    </div>
+  </header>
+
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} alert-dismissible fade show alert-auto" role="alert">
+          <i class="bi bi-{{ 'check-circle' if cat == 'success' else 'exclamation-triangle' if cat in ('danger','warning') else 'info-circle' }} me-1"></i>{{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<!-- Delete confirmation modal (shared by all modules) -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" id="deleteForm">
+      <div class="modal-header"><h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Confirm delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <p class="mb-1">Are you sure you want to delete <strong id="deleteName"></strong>?</p>
+        <p class="small text-muted mb-0" id="deleteWarn"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

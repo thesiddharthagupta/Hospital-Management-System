@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pay_badge %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print">
+  <a href="{{ url_for('bills') }}" class="small"><i class="bi bi-arrow-left"></i> All bills</a>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-primary" data-print><i class="bi bi-printer me-1"></i>Print</button>
+    <a class="btn btn-primary" href="{{ url_for('edit_bill', id=bill.bill_id) }}"><i class="bi bi-pencil me-1"></i>Edit</a>
+  </div>
+</div>
+<div class="card invoice">
+  <div class="inv-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div><h4 class="mb-0"><i class="bi bi-hospital me-1"></i>MediCare Hospital</h4><small>Official Invoice</small></div>
+    <div class="text-end"><div class="fs-5 fw-bold">{{ bill.bill_id|bid }}</div><small>{{ bill.bill_date|fdate }}</small></div>
+  </div>
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-sm-6"><small class="text-muted">Billed to</small>
+        <div class="fw-semibold">{{ bill.patient_name }} ({{ bill.patient_id|pid }})</div>
+        <div class="text-muted small">{{ bill.patient_phone }}<br>{{ bill.patient_address }}</div></div>
+      <div class="col-sm-6 text-sm-end"><small class="text-muted">Payment</small>
+        <div>{{ pay_badge(bill.payment_status) }}</div>
+        {% if bill.payment_method %}<div class="small text-muted">via {{ bill.payment_method }}</div>{% endif %}
+        {% if bill.appointment_id %}<div class="small text-muted">Appointment {{ bill.appointment_id|aid }} on {{ bill.appointment_date|fdate }}</div>{% endif %}</div>
+    </div>
+    <table class="table">
+      <thead><tr><th>Description</th><th class="text-end">Amount (&#8377;)</th></tr></thead>
+      <tr><td>Consultation fee</td><td class="text-end">{{ bill.consultation_fee|money }}</td></tr>
+      <tr><td>Medicine charges</td><td class="text-end">{{ bill.medicine_charges|money }}</td></tr>
+      <tr><td>Room charges</td><td class="text-end">{{ bill.room_charges|money }}</td></tr>
+      <tr><td>Other charges</td><td class="text-end">{{ bill.other_charges|money }}</td></tr>
+      <tr class="table-primary"><th>Total Amount</th><th class="text-end fs-5">&#8377; {{ bill.total_amount|money }}</th></tr>
+    </table>
+    {% if bill.payment_status == 'Pending' %}
+    <form method="post" action="{{ url_for('pay_bill', id=bill.bill_id) }}" class="row g-2 align-items-end no-print">
+      <div class="col-sm-5"><label class="form-label">Record payment</label>
+        <select class="form-select" name="payment_method" required>
+          <option value="">Payment method</option>{% for m in PAY_METHODS %}<option>{{ m }}</option>{% endfor %}</select></div>
+      <div class="col-sm-4"><button class="btn btn-success w-100"><i class="bi bi-cash-coin me-1"></i>Mark as Paid</button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

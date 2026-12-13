@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block content %}
+{{ page_head("SQL & Reports", "DBMS concepts demonstrated live on the hospital_management database") }}
+
+<div class="card mb-4"><div class="card-header">Where each DBMS concept is used</div>
+  <div class="table-responsive"><table class="table mb-0 align-middle">
+    <thead><tr><th>Concept</th><th>Where to see it</th></tr></thead>
+    <tr><td>CREATE (database, tables, views, indexes)</td><td><code>schema.sql</code></td></tr>
+    <tr><td>INSERT</td><td>Add Patient / Doctor / Department / Appointment / Bill forms, plus sample data in <code>schema.sql</code></td></tr>
+    <tr><td>UPDATE</td><td>All Edit forms, appointment status buttons, Mark as Paid, Assign doctor to department</td></tr>
+    <tr><td>DELETE</td><td>Delete buttons on every module (ON DELETE CASCADE / SET NULL rules)</td></tr>
+    <tr><td>SELECT, WHERE, ORDER BY</td><td>Every list page and search box, queries 1-2 below</td></tr>
+    <tr><td>GROUP BY, HAVING, COUNT, SUM, AVG</td><td>Dashboard, Billing totals, queries 3-6 below</td></tr>
+    <tr><td>INNER JOIN / LEFT JOIN</td><td>Views and queries 2-4 below</td></tr>
+    <tr><td>Nested queries / Subqueries</td><td>Queries 7-9 below</td></tr>
+    <tr><td>Primary Key and Foreign Key</td><td>All 6 tables in <code>schema.sql</code> (referential integrity enforced by InnoDB)</td></tr>
+    <tr><td>Views</td><td><code>v_appointment_details</code>, <code>v_bill_details</code>, <code>v_department_summary</code></td></tr>
+  </table></div></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Relationships (ER)</div>
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item">Department <strong>1 : N</strong> Doctors</li>
+      <li class="list-group-item">Patient <strong>1 : N</strong> Appointments</li>
+      <li class="list-group-item">Doctor <strong>1 : N</strong> Appointments</li>
+      <li class="list-group-item">Patient <strong>1 : N</strong> Bills</li>
+      <li class="list-group-item">Appointment <strong>1 : 0..1</strong> Bill</li>
+    </ul></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Normalization (up to 3NF)</div>
+    <div class="card-body small">
+      <p class="mb-2"><strong>1NF:</strong> every column holds a single atomic value and every table has a primary key.</p>
+      <p class="mb-2"><strong>2NF:</strong> all primary keys are single columns, so no non-key column depends on only part of a key.</p>
+      <p class="mb-0"><strong>3NF:</strong> no transitive dependency. A doctor stores only <code>dept_id</code> (the department name lives in <code>departments</code>); appointments and bills store only patient/doctor IDs, not their names; the bill total is a generated column, not typed data.</p>
+    </div></div></div>
+</div>
+
+{% for r in results %}
+<div class="card mb-4">
+  <div class="card-header d-flex flex-wrap justify-content-between gap-2">
+    <span>{{ loop.index }}. {{ r.title }}</span><span class="badge-soft b-blue">{{ r.concept }}</span></div>
+  <div class="card-body">
+    <pre class="sql"><code>{{ r.sql }}</code></pre>
+    <div class="table-responsive"><table class="table table-sm table-bordered align-middle mb-0">
+      <thead><tr>{% for c in r.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      {% for row in r.rows %}<tr>{% for c in r.cols %}<td>{{ row[c] if row[c] is not none else '-' }}</td>{% endfor %}</tr>
+      {% else %}<tr><td colspan="{{ r.cols|length }}" class="text-center text-muted">No rows</td></tr>{% endfor %}
+    </table></div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

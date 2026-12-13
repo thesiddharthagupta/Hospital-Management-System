@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import appt_badge, empty, page_head %}
+{% block content %}
+{{ page_head("Dashboard", "Overview of hospital activity") }}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><a href="{{ url_for('patients') }}" class="text-white"><div class="card stat-card bg-grad-1"><div class="card-body">
+    <i class="bi bi-people stat-icon"></i><div class="stat-value">{{ stats.patients }}</div><div>Total Patients</div></div></div></a></div>
+  <div class="col-6 col-xl-3"><a href="{{ url_for('doctors') }}" class="text-white"><div class="card stat-card bg-grad-2"><div class="card-body">
+    <i class="bi bi-person-badge stat-icon"></i><div class="stat-value">{{ stats.doctors }}</div><div>Total Doctors</div></div></div></a></div>
+  <div class="col-6 col-xl-3"><a href="{{ url_for('appointments') }}" class="text-white"><div class="card stat-card bg-grad-3"><div class="card-body">
+    <i class="bi bi-calendar2-check stat-icon"></i><div class="stat-value">{{ stats.appointments }}</div><div>Total Appointments</div></div></div></a></div>
+  <div class="col-6 col-xl-3"><a href="{{ url_for('departments') }}" class="text-white"><div class="card stat-card bg-grad-4"><div class="card-body">
+    <i class="bi bi-diagram-3 stat-icon"></i><div class="stat-value">{{ stats.departments }}</div><div>Total Departments</div></div></div></a></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Scheduled today</small><div class="fs-4 fw-bold">{{ stats.today }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Doctors available</small><div class="fs-4 fw-bold">{{ stats.available }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Revenue collected</small><div class="fs-4 fw-bold text-success">&#8377; {{ money.paid|money }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Pending payments</small><div class="fs-4 fw-bold text-warning">&#8377; {{ money.pending|money }}</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">Recent Appointments
+        <a href="{{ url_for('add_appointment') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Book</a></div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date &amp; Time</th><th>Status</th></tr></thead>
+          {% for a in recent %}
+          <tr><td>{{ a.appointment_id|aid }}</td><td>{{ a.patient_name }}</td>
+            <td>{{ a.doctor_name }}<br><small class="text-muted">{{ a.dept_name or a.specialization }}</small></td>
+            <td>{{ a.appointment_date|fdate }}<br><small class="text-muted">{{ a.appointment_time|ftime }}</small></td>
+            <td>{{ appt_badge(a.status) }}</td></tr>
+          {% else %}<tr><td colspan="5">{{ empty('calendar-x', 'No appointments yet') }}</td></tr>{% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card mb-3">
+      <div class="card-header">Appointment Status</div>
+      <div class="card-body">
+        {% set total = stats.appointments or 1 %}
+        {% for s, color in [('Scheduled','bg-primary'), ('Completed','bg-success'), ('Cancelled','bg-danger')] %}
+        <div class="d-flex justify-content-between small mb-1"><span>{{ s }}</span><strong>{{ status_counts[s] }}</strong></div>
+        <div class="progress mb-3"><div class="progress-bar {{ color }}" style="width: {{ (status_counts[s] * 100 / total)|round(0) }}%"></div></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Doctors by Department</div>
+      <ul class="list-group list-group-flush">
+        {% for d in dept_stats %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">{{ d.dept_name }}
+          <span class="badge-soft b-blue">{{ d.doctor_count }}</span></li>
+        {% else %}<li class="list-group-item text-muted">No departments yet</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
