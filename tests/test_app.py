@@ -11,6 +11,10 @@ class HospitalAppTests(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
+    def test_index_page_loads(self):
+        res = self.client.get("/index")
+        self.assertEqual(res.status_code, 200)
+
     def test_login_page_loads(self):
         res = self.client.get("/login")
         self.assertEqual(res.status_code, 200)

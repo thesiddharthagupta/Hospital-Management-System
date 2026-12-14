@@ -180,11 +180,16 @@ def handle_db_error(err):
 # ------------------------------------------------------------------
 @app.before_request
 def require_login():
-    if request.endpoint in ("login", "static") or request.endpoint is None:
+    if request.endpoint in ("index", "login", "static") or request.endpoint is None:
         return None
     if "admin_id" not in session:
         return redirect(url_for("login"))
     return None
+
+
+@app.route("/index")
+def index():
+    return render_template("index.html")
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -965,8 +970,7 @@ def reports():
     return render_template("reports.html", results=results)
 
 
-# ------------------------------------------------------------------
-if __name__ == "__main__":
+def start_app():
     err = db.check_connection()
     if err:
         print("\n[ERROR] Cannot connect to MariaDB / database 'hospital_management':")
@@ -977,3 +981,8 @@ if __name__ == "__main__":
         sys.exit(1)
     db.ensure_admin()
     app.run(debug=True)
+
+
+# ------------------------------------------------------------------
+if __name__ == "__main__":
+    start_app()

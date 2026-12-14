@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediCare HMS - Hospital Management System</title>
+  <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/bootstrap-icons.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <script>
+    (function () {
+      var t = localStorage.getItem("hms-theme");
+      if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+</head>
+<body>
+  <nav class="topbar px-4">
+    <div class="d-flex align-items-center gap-2">
+      <div class="brand-icon" style="width:38px;height:38px;background:var(--brand);font-size:1.1rem;">
+        <i class="bi bi-hospital"></i>
+      </div>
+      <span class="fw-bold" style="color:var(--ink);">MediCare HMS</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="theme-btn" id="themeToggle" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
+        <i class="bi bi-moon-stars" id="themeIcon"></i>
+      </button>
+      {% if session.get('admin_id') %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+      {% else %}
+      <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-box-arrow-in-right me-1"></i>Admin Login</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <div class="welcome-banner p-4 p-md-5 mb-4 fade-up">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="welcome-pill mb-3"><i class="bi bi-shield-check"></i> Flask + MariaDB Healthcare Platform</span>
+          <h1 class="display-6 fw-bold mb-2">Comprehensive Hospital Management System</h1>
+          <p class="text-white-50 mb-4">
+            Centralized patient records, doctor scheduling, department management, automated billing,
+            and live MariaDB SQL analytics in one clean interface.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            {% if session.get('admin_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn welcome-btn"><i class="bi bi-speedometer2 me-1"></i>Open Dashboard</a>
+            <a href="{{ url_for('reports') }}" class="btn btn-outline-light"><i class="bi bi-database me-1"></i>SQL &amp; Reports</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn welcome-btn"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In to Dashboard</a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-flex justify-content-center">
+          <div class="p-4 rounded-4 text-center" style="background:rgba(255,255,255,0.14);backdrop-filter:blur(4px);">
+            <i class="bi bi-heart-pulse display-3 d-block mb-2"></i>
+            <div class="fw-semibold">Caring for you, every day</div>
+            <small class="text-white-50">Powered by MariaDB 10.4</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 fade-up">
+      <div class="col-md-4">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-teal mb-3"><i class="bi bi-people-fill"></i></div>
+          <h5 class="fw-bold mb-1">Patient Management</h5>
+          <p class="small text-muted mb-0">Register patients, track blood groups, contact details, and full appointment &amp; billing history.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-indigo mb-3"><i class="bi bi-calendar2-check-fill"></i></div>
+          <h5 class="fw-bold mb-1">Smart Scheduling</h5>
+          <p class="small text-muted mb-0">Book, reschedule, and track appointments with doctor availability and double-booking prevention.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-mint mb-3"><i class="bi bi-receipt-cutoff"></i></div>
+          <h5 class="fw-bold mb-1">Billing &amp; SQL Reports</h5>
+          <p class="small text-muted mb-0">Generate itemized bills with automatic totals, printable invoices, and live MariaDB SQL reports.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
