@@ -16,9 +16,10 @@ from pymysql.constants.ER import DUP_ENTRY as ER_DUP_ENTRY, NO_REFERENCED_ROW_2 
 from werkzeug.security import check_password_hash
 
 import database as db
+from config import Config
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY", "hms-dev-secret-key-change-in-production")
+app.config.from_object(Config)
 db.init_app(app)
 
 # ------------------------------------------------------------------
@@ -231,13 +232,79 @@ def dashboard():
         "COALESCE(SUM(CASE WHEN payment_status='Pending' THEN total_amount END),0) AS pending "
         "FROM bills")
     recent = db.query_all("SELECT * FROM v_appointment_details ORDER BY appointment_id DESC LIMIT 6")
+    recent_patients = db.query_all("SELECT * FROM patients ORDER BY patient_id DESC LIMIT 5")
     by_status = db.query_all("SELECT status, COUNT(*) AS n FROM appointments GROUP BY status")
     status_counts = {s: 0 for s in APPT_STATUS}
     status_counts.update({r["status"]: r["n"] for r in by_status})
     dept_stats = db.query_all("SELECT dept_name, doctor_count FROM v_department_summary "
                               "ORDER BY doctor_count DESC, dept_name")
-    return render_template("dashboard.html", stats=stats, money=money_row, recent=recent,
-                           status_counts=status_counts, dept_stats=dept_stats)
+
+    # Weekly & Monthly activity for dashboard charts
+    days_labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    wk_rows = db.query_all(
+        "SELECT WEEKDAY(appointment_date) AS wd, COUNT(*) AS n "
+        "FROM appointments "
+        "WHERE appointment_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) "
+        "GROUP BY WEEKDAY(appointment_date)"
+    )
+    wk_map = {r["wd"]: r["n"] for r in wk_rows}
+    weekly_series = [{"label": days_labels[i], "value": int(wk_map.get(i, 0))} for i in range(7)]
+
+    today = date.today()
+    month_keys = []
+    for offset in range(5, -1, -1):
+        m = (today.month - 1 - offset) % 12 + 1
+        y = today.year + ((today.month - 1 - offset) // 12)
+        month_keys.append((f"{y:04d}-{m:02d}", date(y, m, 1).strftime("%b")))
+
+    mo_rows = db.query_all(
+        "SELECT DATE_FORMAT(appointment_date, '%%Y-%%m') AS ym, COUNT(*) AS n "
+        "FROM appointments GROUP BY ym"
+    )
+    mo_map = {r["ym"]: int(r["n"]) for r in mo_rows}
+    monthly_series = [{"label": lbl, "value": mo_map.get(ym, 0)} for ym, lbl in month_keys]
+
+    rev_rows = db.query_all(
+        "SELECT DATE_FORMAT(bill_date, '%%Y-%%m') AS ym, "
+        "COALESCE(SUM(CASE WHEN payment_status='Paid' THEN total_amount END),0) AS paid, "
+        "COALESCE(SUM(CASE WHEN payment_status='Pending' THEN total_amount END),0) AS pending "
+        "FROM bills GROUP BY ym"
+    )
+    rev_map = {r["ym"]: r for r in rev_rows}
+    revenue_series = [
+        {
+            "label": lbl,
+            "paid": float(rev_map[ym]["paid"]) if ym in rev_map else 0.0,
+            "pending": float(rev_map[ym]["pending"]) if ym in rev_map else 0.0,
+        }
+        for ym, lbl in month_keys
+    ]
+
+    # 5-day mini calendar strip centered on today
+    cal_days = [
+        {
+            "day": (today + timedelta(days=d)).strftime("%a"),
+            "num": (today + timedelta(days=d)).strftime("%d"),
+            "iso": (today + timedelta(days=d)).isoformat(),
+            "is_today": d == 0,
+        }
+        for d in range(-2, 3)
+    ]
+
+    return render_template(
+        "dashboard.html",
+        stats=stats,
+        money=money_row,
+        recent=recent,
+        recent_patients=recent_patients,
+        status_counts=status_counts,
+        dept_stats=dept_stats,
+        weekly_series=weekly_series,
+        monthly_series=monthly_series,
+        revenue_series=revenue_series,
+        cal_days=cal_days,
+        current_month=today.strftime("%B %Y"),
+    )
 
 
 # ------------------------------------------------------------------
@@ -888,11 +955,12 @@ LIMIT 5"""),
 def reports():
     results = []
     for concept, title, sql in REPORT_QUERIES:
-        cur = db.get_db().cursor(dictionary=True)
+        cur = db.get_db().cursor()
         cur.execute(sql)
         rows = cur.fetchall()
+        cols = [d[0] for d in cur.description] if cur.description else []
         results.append({"concept": concept, "title": title, "sql": sql,
-                        "cols": list(cur.column_names), "rows": rows})
+                        "cols": cols, "rows": rows})
         cur.close()
     return render_template("reports.html", results=results)
 

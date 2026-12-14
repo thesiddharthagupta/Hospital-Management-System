@@ -16,11 +16,13 @@ import pymysql.cursors
 from flask import g
 from werkzeug.security import generate_password_hash
 
-DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
-DB_PORT = int(os.getenv("DB_PORT", "3307"))
-DB_USER = os.getenv("DB_USER", "root")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "")
-DB_NAME = os.getenv("DB_NAME", "hospital_management")
+from config import Config
+
+DB_HOST = Config.DB_HOST
+DB_PORT = Config.DB_PORT
+DB_USER = Config.DB_USER
+DB_PASSWORD = Config.DB_PASSWORD
+DB_NAME = Config.DB_NAME
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 

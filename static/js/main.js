@@ -93,4 +93,42 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("[data-print]").forEach(function (b) {
     b.addEventListener("click", function () { window.print(); });
   });
+
+  // ---- Dark / Light theme toggle ----
+  var themeBtn = document.getElementById("themeToggle");
+  var themeIcon = document.getElementById("themeIcon");
+  function syncThemeIcon() {
+    if (!themeIcon) return;
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    themeIcon.className = isDark ? "bi bi-sun-fill" : "bi bi-moon-stars";
+  }
+  syncThemeIcon();
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("hms-theme", "light");
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("hms-theme", "dark");
+      }
+      syncThemeIcon();
+    });
+  }
+
+  // ---- Dashboard Weekly / Monthly chart toggle ----
+  var overviewBtns = document.querySelectorAll("[data-overview-mode]");
+  var weeklyPane = document.getElementById("overviewWeekly");
+  var monthlyPane = document.getElementById("overviewMonthly");
+  if (overviewBtns.length && weeklyPane && monthlyPane) {
+    overviewBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var mode = btn.getAttribute("data-overview-mode");
+        overviewBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+        weeklyPane.classList.toggle("d-none", mode !== "weekly");
+        monthlyPane.classList.toggle("d-none", mode !== "monthly");
+      });
+    });
+  }
 });

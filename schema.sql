@@ -1,9 +1,8 @@
 -- =====================================================================
---  HOSPITAL MANAGEMENT SYSTEM  -  MySQL schema + sample data
+--  HOSPITAL MANAGEMENT SYSTEM  -  MariaDB schema (clean, no dummy data)
 --  WARNING: running this file DROPS and re-creates the database,
---           so all existing data is replaced by the sample data below.
---  Run in MySQL Workbench:  File > Open SQL Script > select this file
---                           > click the lightning bolt (Execute).
+--           removing all existing data.
+--  Run via CLI:  python database.py --init
 -- =====================================================================
 
 DROP DATABASE IF EXISTS hospital_management;
@@ -144,63 +143,6 @@ LEFT JOIN doctors d ON dep.dept_id = d.dept_id
 GROUP BY dep.dept_id, dep.dept_name, dep.location, dep.description;
 
 -- =====================================================================
---  SAMPLE DATA (for demonstration)
---  The admin account is created by the app/setup script (hashed password).
+--  Clean schema only (no dummy/sample data).
+--  The default admin account is created automatically by ensure_admin().
 -- =====================================================================
-
-INSERT INTO departments (dept_name, location, description) VALUES
-('Cardiology',        'Block A, Floor 2', 'Heart and blood vessel care'),
-('Neurology',         'Block A, Floor 3', 'Brain and nervous system'),
-('Orthopedics',       'Block B, Floor 1', 'Bones, joints and muscles'),
-('Pediatrics',        'Block C, Floor 1', 'Child healthcare'),
-('General Medicine',  'Block B, Ground',  'General health and fever clinic'),
-('Dermatology',       'Block C, Floor 2', 'Skin, hair and nails');
-
-INSERT INTO doctors (name, specialization, phone, email, availability, consultation_fee, dept_id) VALUES
-('Dr. Ananya Rao',    'Cardiologist',       '9845012301', 'ananya.rao@hospital.com',    'Available',      800.00, 1),
-('Dr. Vikram Shetty', 'Neurologist',        '9845012302', 'vikram.shetty@hospital.com', 'Available',      900.00, 2),
-('Dr. Meera Kulkarni','Orthopedic Surgeon', '9845012303', 'meera.kulkarni@hospital.com','Available',      700.00, 3),
-('Dr. Rohan Patil',   'Pediatrician',       '9845012304', 'rohan.patil@hospital.com',   'Available',      500.00, 4),
-('Dr. Sneha Joshi',   'General Physician',  '9845012305', 'sneha.joshi@hospital.com',   'Available',      300.00, 5),
-('Dr. Imran Khan',    'Dermatologist',      '9845012306', 'imran.khan@hospital.com',    'On Leave',       600.00, 6),
-('Dr. Kavita Desai',  'Cardiologist',       '9845012307', 'kavita.desai@hospital.com',  'Not Available',  850.00, 1),
-('Dr. Arjun Naik',    'General Physician',  '9845012308', 'arjun.naik@hospital.com',    'Available',      350.00, 5);
-
-INSERT INTO patients (name, age, gender, phone, address, blood_group) VALUES
-('Rahul Sharma',    34, 'Male',   '9900110011', '12 MG Road, Bagalkote',          'B+'),
-('Priya Nair',      28, 'Female', '9900110012', '45 Gandhi Nagar, Belagavi',      'O+'),
-('Mohammed Ali',    52, 'Male',   '9900110013', '7 Station Road, Hubballi',       'A+'),
-('Sunita Patil',    61, 'Female', '9900110014', '23 Nehru Colony, Vijayapura',    'AB+'),
-('Aarav Kumar',      6, 'Male',   '9900110015', '88 Lake View, Dharwad',          'O-'),
-('Deepa Hegde',     39, 'Female', '9900110016', '5 Temple Street, Bagalkote',     'A-'),
-('Suresh Gowda',    47, 'Male',   '9900110017', '19 Market Road, Belagavi',       'B-'),
-('Fatima Sheikh',   23, 'Female', '9900110018', '31 Cantonment, Hubballi',        'O+'),
-('Kiran Bhat',      71, 'Male',   '9900110019', '2 Hill Side, Dharwad',           'AB-'),
-('Lakshmi Reddy',   44, 'Female', '9900110020', '66 Ring Road, Bagalkote',        'A+'),
-('Anil Deshpande',  58, 'Male',   '9900110021', '14 Park Avenue, Belagavi',       'B+'),
-('Zoya Khan',       12, 'Female', '9900110022', '9 Rose Garden, Vijayapura',      'O+');
-
--- Dates are relative to today so the demo always looks current
-INSERT INTO appointments (patient_id, doctor_id, appointment_date, appointment_time, reason, status) VALUES
-(1,  1, DATE_SUB(CURDATE(), INTERVAL 6 DAY), '10:00:00', 'Chest pain and breathlessness', 'Completed'),
-(2,  5, DATE_SUB(CURDATE(), INTERVAL 5 DAY), '11:30:00', 'Fever and cold',                'Completed'),
-(3,  3, DATE_SUB(CURDATE(), INTERVAL 4 DAY), '09:30:00', 'Knee pain',                     'Completed'),
-(4,  2, DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00', 'Frequent headaches',            'Completed'),
-(5,  4, DATE_SUB(CURDATE(), INTERVAL 2 DAY), '10:30:00', 'Routine vaccination',           'Completed'),
-(6,  5, DATE_SUB(CURDATE(), INTERVAL 2 DAY), '15:00:00', 'Stomach ache',                  'Cancelled'),
-(7,  1, DATE_SUB(CURDATE(), INTERVAL 1 DAY), '16:00:00', 'Blood pressure check',          'Completed'),
-(8,  8, CURDATE(),                           '10:00:00', 'Seasonal allergy',              'Scheduled'),
-(9,  2, CURDATE(),                           '11:00:00', 'Dizziness and numbness',        'Scheduled'),
-(10, 3, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '09:30:00', 'Back pain',                     'Scheduled'),
-(1,  5, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '12:00:00', 'Follow-up consultation',        'Scheduled'),
-(12, 4, DATE_ADD(CURDATE(), INTERVAL 2 DAY), '10:00:00', 'Persistent cough',              'Scheduled'),
-(4,  1, DATE_ADD(CURDATE(), INTERVAL 3 DAY), '15:30:00', 'ECG review',                    'Scheduled'),
-(3,  8, DATE_ADD(CURDATE(), INTERVAL 4 DAY), '11:30:00', 'Diabetes check-up',             'Scheduled');
-
-INSERT INTO bills (patient_id, appointment_id, consultation_fee, medicine_charges, room_charges, other_charges, payment_status, payment_method, bill_date) VALUES
-(1, 1,  800.00, 1250.00,    0.00,  600.00, 'Paid',    'UPI',       DATE_SUB(CURDATE(), INTERVAL 6 DAY)),
-(2, 2,  300.00,  420.00,    0.00,    0.00, 'Paid',    'Cash',      DATE_SUB(CURDATE(), INTERVAL 5 DAY)),
-(3, 3,  700.00,  900.00, 2500.00, 1500.00, 'Pending', NULL,        DATE_SUB(CURDATE(), INTERVAL 4 DAY)),
-(4, 4,  900.00,  650.00,    0.00, 3200.00, 'Paid',    'Insurance', DATE_SUB(CURDATE(), INTERVAL 3 DAY)),
-(5, 5,  500.00,  150.00,    0.00,  250.00, 'Paid',    'Card',      DATE_SUB(CURDATE(), INTERVAL 2 DAY)),
-(7, 7,  800.00,  540.00,    0.00,  400.00, 'Pending', NULL,        DATE_SUB(CURDATE(), INTERVAL 1 DAY));

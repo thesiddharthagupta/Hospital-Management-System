@@ -1,63 +1,302 @@
 {% extends "base.html" %}
 {% from "_macros.html" import appt_badge, empty, page_head %}
 {% block content %}
-{{ page_head("Dashboard", "Overview of hospital activity") }}
-
-<div class="row g-3 mb-3">
-  <div class="col-6 col-xl-3"><a href="{{ url_for('patients') }}" class="text-white"><div class="card stat-card bg-grad-1"><div class="card-body">
-    <i class="bi bi-people stat-icon"></i><div class="stat-value">{{ stats.patients }}</div><div>Total Patients</div></div></div></a></div>
-  <div class="col-6 col-xl-3"><a href="{{ url_for('doctors') }}" class="text-white"><div class="card stat-card bg-grad-2"><div class="card-body">
-    <i class="bi bi-person-badge stat-icon"></i><div class="stat-value">{{ stats.doctors }}</div><div>Total Doctors</div></div></div></a></div>
-  <div class="col-6 col-xl-3"><a href="{{ url_for('appointments') }}" class="text-white"><div class="card stat-card bg-grad-3"><div class="card-body">
-    <i class="bi bi-calendar2-check stat-icon"></i><div class="stat-value">{{ stats.appointments }}</div><div>Total Appointments</div></div></div></a></div>
-  <div class="col-6 col-xl-3"><a href="{{ url_for('departments') }}" class="text-white"><div class="card stat-card bg-grad-4"><div class="card-body">
-    <i class="bi bi-diagram-3 stat-icon"></i><div class="stat-value">{{ stats.departments }}</div><div>Total Departments</div></div></div></a></div>
-</div>
-
-<div class="row g-3 mb-3">
-  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Scheduled today</small><div class="fs-4 fw-bold">{{ stats.today }}</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Doctors available</small><div class="fs-4 fw-bold">{{ stats.available }}</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Revenue collected</small><div class="fs-4 fw-bold text-success">&#8377; {{ money.paid|money }}</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card mini-stat"><div class="card-body py-3"><small class="text-muted">Pending payments</small><div class="fs-4 fw-bold text-warning">&#8377; {{ money.pending|money }}</div></div></div></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 fade-up">
+  <div>
+    <h1 class="h4 page-title">Dashboard</h1>
+    <p class="page-sub">Real-time hospital activity, appointments &amp; revenue insights</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('add_patient') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-plus me-1"></i>New Patient</a>
+    <a href="{{ url_for('add_appointment') }}" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Book Appointment</a>
+  </div>
 </div>
 
 <div class="row g-3">
+  <!-- Main Left Column -->
   <div class="col-xl-8">
-    <div class="card h-100">
-      <div class="card-header d-flex justify-content-between align-items-center">Recent Appointments
-        <a href="{{ url_for('add_appointment') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Book</a></div>
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date &amp; Time</th><th>Status</th></tr></thead>
-          {% for a in recent %}
-          <tr><td>{{ a.appointment_id|aid }}</td><td>{{ a.patient_name }}</td>
-            <td>{{ a.doctor_name }}<br><small class="text-muted">{{ a.dept_name or a.specialization }}</small></td>
-            <td>{{ a.appointment_date|fdate }}<br><small class="text-muted">{{ a.appointment_time|ftime }}</small></td>
-            <td>{{ appt_badge(a.status) }}</td></tr>
-          {% else %}<tr><td colspan="5">{{ empty('calendar-x', 'No appointments yet') }}</td></tr>{% endfor %}
-        </table>
+    <!-- Welcome Banner -->
+    <div class="welcome-banner mb-3 fade-up">
+      <div class="row align-items-center g-3">
+        <div class="col-md-8">
+          <div class="small text-white-50 mb-1">Welcome back,</div>
+          <h2 class="h4 fw-bold mb-1">Hello, {{ session.admin_name }}</h2>
+          <p class="small text-white-50 mb-3">Centralized clinical operations, scheduling &amp; MariaDB analytics</p>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="welcome-pill"><i class="bi bi-calendar-event"></i> <strong>{{ stats.today }}</strong> Appointments Today</span>
+            <a href="{{ url_for('appointments') }}" class="btn btn-sm welcome-btn"><i class="bi bi-calendar2-week me-1"></i>View Schedule</a>
+          </div>
+        </div>
+        <div class="col-md-4 d-none d-md-flex justify-content-end">
+          <div class="text-center p-3 rounded-4" style="background: rgba(255,255,255,0.12); backdrop-filter: blur(4px);">
+            <i class="bi bi-hospital fs-1 d-block mb-1"></i>
+            <div class="small fw-semibold">{{ stats.departments }} Departments</div>
+            <div class="small text-white-50">{{ stats.available }} Doctors Online</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 KPI Cards -->
+    <div class="row g-3 mb-3 fade-up">
+      <div class="col-md-4">
+        <a href="{{ url_for('patients') }}" class="d-block h-100">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="kpi-label">Patients Registered</div>
+                <div class="kpi-val mt-1">{{ stats.patients }}</div>
+              </div>
+              <div class="kpi-icon kpi-teal"><i class="bi bi-people-fill"></i></div>
+            </div>
+            <span class="kpi-link">Manage patients <i class="bi bi-arrow-right"></i></span>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('appointments') }}" class="d-block h-100">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="kpi-label">Total Appointments</div>
+                <div class="kpi-val mt-1">{{ stats.appointments }}</div>
+              </div>
+              <div class="kpi-icon kpi-indigo"><i class="bi bi-calendar2-check-fill"></i></div>
+            </div>
+            <span class="kpi-link">{{ stats.today }} scheduled today <i class="bi bi-arrow-right"></i></span>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('doctors') }}" class="d-block h-100">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="kpi-label">Active Doctors</div>
+                <div class="kpi-val mt-1">{{ stats.doctors }}</div>
+              </div>
+              <div class="kpi-icon kpi-mint"><i class="bi bi-heart-pulse-fill"></i></div>
+            </div>
+            <span class="kpi-link">{{ stats.available }} available now <i class="bi bi-arrow-right"></i></span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Charts Row: Appointment Breakdown + Activity Overview -->
+    <div class="row g-3 mb-3 fade-up">
+      <div class="col-md-5">
+        <div class="card card-hover h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Appointment Breakdown</span>
+            <span class="badge-soft b-blue">{{ stats.appointments }} total</span>
+          </div>
+          <div class="card-body d-flex flex-column justify-content-between">
+            {% set total_a = stats.appointments or 1 %}
+            {% set circ = 251.2 %}
+            {% set seg_sched = (status_counts['Scheduled'] / total_a) * circ %}
+            {% set seg_comp  = (status_counts['Completed'] / total_a) * circ %}
+            {% set seg_canc  = (status_counts['Cancelled'] / total_a) * circ %}
+            <div class="d-flex justify-content-center my-2">
+              <svg width="148" height="148" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--brand-soft)" stroke-width="13"></circle>
+                {% if stats.appointments > 0 %}
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#3246b5" stroke-width="13"
+                        stroke-dasharray="{{ seg_sched|round(2) }} {{ circ }}" stroke-dashoffset="0"
+                        transform="rotate(-90 50 50)"></circle>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#0f8b7d" stroke-width="13"
+                        stroke-dasharray="{{ seg_comp|round(2) }} {{ circ }}" stroke-dashoffset="{{ (-seg_sched)|round(2) }}"
+                        transform="rotate(-90 50 50)"></circle>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#dc3545" stroke-width="13"
+                        stroke-dasharray="{{ seg_canc|round(2) }} {{ circ }}" stroke-dashoffset="{{ (-(seg_sched + seg_comp))|round(2) }}"
+                        transform="rotate(-90 50 50)"></circle>
+                {% endif %}
+                <text x="50" y="47" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">{{ stats.appointments }}</text>
+                <text x="50" y="60" text-anchor="middle" font-size="7.5" fill="var(--muted)">Appointments</text>
+              </svg>
+            </div>
+            <div class="row g-2 small mt-1">
+              <div class="col-6 d-flex align-items-center gap-1">
+                <span class="rounded-circle d-inline-block" style="width:9px;height:9px;background:#3246b5"></span>
+                <span class="text-muted">Scheduled:</span> <strong>{{ status_counts['Scheduled'] }}</strong>
+              </div>
+              <div class="col-6 d-flex align-items-center gap-1">
+                <span class="rounded-circle d-inline-block" style="width:9px;height:9px;background:#0f8b7d"></span>
+                <span class="text-muted">Completed:</span> <strong>{{ status_counts['Completed'] }}</strong>
+              </div>
+              <div class="col-6 d-flex align-items-center gap-1">
+                <span class="rounded-circle d-inline-block" style="width:9px;height:9px;background:#dc3545"></span>
+                <span class="text-muted">Cancelled:</span> <strong>{{ status_counts['Cancelled'] }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-7">
+        <div class="card card-hover h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Patient &amp; Visit Overview</span>
+            <div class="btn-group chart-toggle" role="group">
+              <button type="button" class="btn active" data-overview-mode="weekly">Weekly</button>
+              <button type="button" class="btn" data-overview-mode="monthly">Monthly</button>
+            </div>
+          </div>
+          <div class="card-body">
+            {% set wk_max = (weekly_series|map(attribute='value')|max) or 1 %}
+            <div id="overviewWeekly" class="bar-wrap">
+              {% for item in weekly_series %}
+              <div class="bar-col">
+                <span class="bar-val">{{ item.value }}</span>
+                <div class="bar-track" title="{{ item.label }}: {{ item.value }}">
+                  <div class="bar-fill" style="height: {{ ((item.value * 100 / wk_max)|round(0)) if item.value else 4 }}%"></div>
+                </div>
+                <span class="bar-lbl">{{ item.label }}</span>
+              </div>
+              {% endfor %}
+            </div>
+
+            {% set mo_max = (monthly_series|map(attribute='value')|max) or 1 %}
+            <div id="overviewMonthly" class="bar-wrap d-none">
+              {% for item in monthly_series %}
+              <div class="bar-col">
+                <span class="bar-val">{{ item.value }}</span>
+                <div class="bar-track" title="{{ item.label }}: {{ item.value }}">
+                  <div class="bar-fill" style="height: {{ ((item.value * 100 / mo_max)|round(0)) if item.value else 4 }}%"></div>
+                </div>
+                <span class="bar-lbl">{{ item.label }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Revenue Overview + Recent Patients -->
+    <div class="row g-3 fade-up">
+      <div class="col-md-6">
+        <div class="card card-hover h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Revenue Overview</span>
+            <a href="{{ url_for('bills') }}" class="small fw-semibold" style="color: var(--brand)">Billing <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between mb-3">
+              <div>
+                <div class="small text-muted">Collected (Paid)</div>
+                <div class="fs-5 fw-bold text-success">&#8377; {{ money.paid|money }}</div>
+              </div>
+              <div class="text-end">
+                <div class="small text-muted">Pending Payments</div>
+                <div class="fs-5 fw-bold text-warning">&#8377; {{ money.pending|money }}</div>
+              </div>
+            </div>
+            {% set rev_max = (revenue_series|map(attribute='paid')|max) or 1 %}
+            <svg viewBox="0 0 300 95" class="w-100" style="height: 105px;">
+              <defs>
+                <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3246b5" stop-opacity="0.32"></stop>
+                  <stop offset="100%" stop-color="#3246b5" stop-opacity="0.0"></stop>
+                </linearGradient>
+              </defs>
+              {% set ns = namespace(pts="", area="0,78 ") %}
+              {% for r in revenue_series %}
+                {% set x = 15 + loop.index0 * 54 %}
+                {% set y = 74 - ((r.paid / rev_max) * 58)|round(1) %}
+                {% set ns.pts = ns.pts ~ x ~ "," ~ y ~ " " %}
+                {% set ns.area = ns.area ~ x ~ "," ~ y ~ " " %}
+              {% endfor %}
+              {% set ns.area = ns.area ~ "285,78" %}
+              <polygon points="{{ ns.area }}" fill="url(#revGrad)"></polygon>
+              <polyline fill="none" stroke="#3246b5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="{{ ns.pts }}"></polyline>
+              {% for r in revenue_series %}
+                {% set x = 15 + loop.index0 * 54 %}
+                {% set y = 74 - ((r.paid / rev_max) * 58)|round(1) %}
+                <circle cx="{{ x }}" cy="{{ y }}" r="3.5" fill="#3246b5"></circle>
+                <text x="{{ x }}" y="91" text-anchor="middle" font-size="9" fill="var(--muted)">{{ r.label }}</text>
+              {% endfor %}
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card card-hover h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Recent Patients</span>
+            <a href="{{ url_for('patients') }}" class="small fw-semibold" style="color: var(--brand)">View All <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr><th>Patient</th><th>Blood</th><th>Phone</th><th class="text-end">Action</th></tr></thead>
+              <tbody>
+                {% for p in recent_patients %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ p.name }}</div>
+                    <small class="text-muted">{{ p.age }} yrs &middot; {{ p.gender }}</small>
+                  </td>
+                  <td><span class="badge-soft b-red">{{ p.blood_group }}</span></td>
+                  <td class="small">{{ p.phone }}</td>
+                  <td class="text-end">
+                    <a href="{{ url_for('patient_detail', id=p.patient_id) }}" class="btn btn-sm btn-outline-primary btn-icon" title="View History">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">{{ empty('people', 'No patients registered yet') }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-  <div class="col-xl-4">
-    <div class="card mb-3">
-      <div class="card-header">Appointment Status</div>
-      <div class="card-body">
-        {% set total = stats.appointments or 1 %}
-        {% for s, color in [('Scheduled','bg-primary'), ('Completed','bg-success'), ('Cancelled','bg-danger')] %}
-        <div class="d-flex justify-content-between small mb-1"><span>{{ s }}</span><strong>{{ status_counts[s] }}</strong></div>
-        <div class="progress mb-3"><div class="progress-bar {{ color }}" style="width: {{ (status_counts[s] * 100 / total)|round(0) }}%"></div></div>
-        {% endfor %}
+
+  <!-- Right Column: Appointments Schedule Panel -->
+  <div class="col-xl-4 fade-up">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Appointments</span>
+        <a href="{{ url_for('appointments') }}" class="small fw-semibold" style="color: var(--brand)">View All <i class="bi bi-arrow-right"></i></a>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-header">Doctors by Department</div>
-      <ul class="list-group list-group-flush">
-        {% for d in dept_stats %}
-        <li class="list-group-item d-flex justify-content-between align-items-center">{{ d.dept_name }}
-          <span class="badge-soft b-blue">{{ d.doctor_count }}</span></li>
-        {% else %}<li class="list-group-item text-muted">No departments yet</li>{% endfor %}
-      </ul>
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 rounded-3 mb-3 text-white" style="background: var(--brand);">
+          <span class="fw-semibold small"><i class="bi bi-calendar3 me-1"></i>{{ current_month }}</span>
+          <a href="{{ url_for('add_appointment') }}" class="btn btn-sm btn-light py-0 px-2 fw-semibold" style="font-size: .76rem;">+ Book</a>
+        </div>
+
+        <div class="cal-strip mb-3">
+          {% for d in cal_days %}
+          <div class="cal-day {{ 'today' if d.is_today }}">
+            <span>{{ d.day }}</span>
+            <strong>{{ d.num }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          {% for a in recent %}
+          <div class="appt-item">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <div class="fw-semibold small">{{ a.reason or 'General Consultation' }}</div>
+              {{ appt_badge(a.status) }}
+            </div>
+            <div class="small text-muted mb-1">
+              <i class="bi bi-person me-1"></i>{{ a.patient_name }} &middot; {{ a.doctor_name }}
+            </div>
+            <div class="small text-muted">
+              <i class="bi bi-clock me-1"></i>{{ a.appointment_date|fdate }}, {{ a.appointment_time|ftime }}
+            </div>
+          </div>
+          {% else %}
+          {{ empty('calendar-x', 'No appointments scheduled yet') }}
+          {% endfor %}
+        </div>
+      </div>
     </div>
   </div>
 </div>
