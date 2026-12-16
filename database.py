@@ -30,6 +30,33 @@ DEFAULT_ADMIN_USER = "admin"
 DEFAULT_ADMIN_PASS = "admin123"
 DEFAULT_ADMIN_NAME = "System Administrator"
 
+DEFAULT_SETTINGS = {
+    "site_name": "MediCare HMS",
+    "site_subtitle": "Hospital Management",
+    "tagline": "Caring for you, every day",
+    "currency": "₹",
+    "hospital_address": "123 Healthcare Avenue, Medical District",
+    "hospital_phone": "+91 98765 43210",
+    "hospital_email": "contact@medicarehms.com",
+    "hero_badge": "Flask + MariaDB Healthcare Platform",
+    "hero_title": "Comprehensive Hospital Management System",
+    "hero_description": (
+        "Centralized patient records, doctor scheduling, department management, "
+        "automated billing, and live MariaDB SQL analytics in one clean interface."
+    ),
+    "dashboard_subtitle": "Real-time hospital activity, appointments & revenue insights",
+    "feature_1_title": "Patient Management",
+    "feature_1_desc": "Register patients, track blood groups, contact details, and full appointment & billing history.",
+    "feature_2_title": "Smart Scheduling",
+    "feature_2_desc": "Book, reschedule, and track appointments with doctor availability and double-booking prevention.",
+    "feature_3_title": "Billing & SQL Reports",
+    "feature_3_desc": "Generate itemized bills with automatic totals, printable invoices, and live MariaDB SQL reports.",
+    "show_theme_toggle": "1",
+    "show_reports_menu": "1",
+    "logo_path": "",
+    "hero_image_path": "",
+}
+
 
 def _config(with_db=True):
     cfg = dict(
@@ -121,6 +148,91 @@ def ensure_admin():
         conn.close()
 
 
+def ensure_settings():
+    """Create site_settings table if missing and populate default keys."""
+    conn = pymysql.connect(**_config())
+    try:
+        cur = conn.cursor(pymysql.cursors.Cursor)
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS site_settings (
+                setting_key   VARCHAR(80) PRIMARY KEY,
+                setting_value TEXT        NOT NULL,
+                updated_at    TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB
+            """
+        )
+        for k, v in DEFAULT_SETTINGS.items():
+            cur.execute(
+                "INSERT IGNORE INTO site_settings (setting_key, setting_value) VALUES (%s, %s)",
+                (k, v),
+            )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS cms_items (
+                item_id      INT AUTO_INCREMENT PRIMARY KEY,
+                section      VARCHAR(50)  NOT NULL DEFAULT 'service',
+                title        VARCHAR(120) NOT NULL,
+                subtitle     VARCHAR(120) NULL,
+                description  TEXT         NOT NULL,
+                icon         VARCHAR(60)  NOT NULL DEFAULT 'bi-heart-pulse-fill',
+                image_path   VARCHAR(255) NULL,
+                sort_order   INT          NOT NULL DEFAULT 0,
+                is_active    TINYINT(1)   NOT NULL DEFAULT 1,
+                created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB
+            """
+        )
+        conn.commit()
+        cur.close()
+    finally:
+        conn.close()
+
+
+def get_cms_items(active_only=False):
+    """Return dynamic CMS items ordered by sort_order and item_id."""
+    sql = "SELECT * FROM cms_items"
+    if active_only:
+        sql += " WHERE is_active = 1"
+    sql += " ORDER BY sort_order ASC, item_id ASC"
+    try:
+        return query_all(sql)
+    except pymysql.Error:
+        return []
+
+
+def get_site_settings():
+    """Return all site settings merged with defaults."""
+    settings = dict(DEFAULT_SETTINGS)
+    try:
+        rows = query_all("SELECT setting_key, setting_value FROM site_settings")
+        for r in rows:
+            settings[r["setting_key"]] = r["setting_value"]
+    except pymysql.Error:
+        pass
+    return settings
+
+
+def save_site_settings(updates):
+    """Upsert a dict of site settings into MariaDB."""
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        for k, v in updates.items():
+            if k in DEFAULT_SETTINGS:
+                cur.execute(
+                    "INSERT INTO site_settings (setting_key, setting_value) VALUES (%s, %s) "
+                    "ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)",
+                    (k, str(v)),
+                )
+        conn.commit()
+    except pymysql.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+
+
 def run_schema():
     """Execute schema.sql (creates the database, tables, views and sample data)."""
     with open(os.path.join(BASE_DIR, "schema.sql"), encoding="utf-8") as f:
@@ -151,6 +263,7 @@ if __name__ == "__main__":
         try:
             run_schema()
             ensure_admin()
+            ensure_settings()
             print("[setup] Done. Now run:  python app.py")
         except pymysql.Error as err:
             print("[error] Could not set up the database:", err)

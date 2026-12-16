@@ -4,7 +4,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 fade-up">
   <div>
     <h1 class="h4 page-title">Dashboard</h1>
-    <p class="page-sub">Real-time hospital activity, appointments &amp; revenue insights</p>
+    <p class="page-sub">{{ site.dashboard_subtitle }}</p>
   </div>
   <div class="d-flex gap-2">
     <a href="{{ url_for('add_patient') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-plus me-1"></i>New Patient</a>
@@ -185,11 +185,11 @@
             <div class="d-flex justify-content-between mb-3">
               <div>
                 <div class="small text-muted">Collected (Paid)</div>
-                <div class="fs-5 fw-bold text-success">&#8377; {{ money.paid|money }}</div>
+                <div class="fs-5 fw-bold text-success">{{ site.currency }} {{ money.paid|money }}</div>
               </div>
               <div class="text-end">
                 <div class="small text-muted">Pending Payments</div>
-                <div class="fs-5 fw-bold text-warning">&#8377; {{ money.pending|money }}</div>
+                <div class="fs-5 fw-bold text-warning">{{ site.currency }} {{ money.pending|money }}</div>
               </div>
             </div>
             {% set rev_max = (revenue_series|map(attribute='paid')|max) or 1 %}

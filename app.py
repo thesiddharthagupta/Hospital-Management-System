@@ -5,6 +5,7 @@ Run:  python app.py      then open  http://127.0.0.1:5000
 import os
 import re
 import sys
+import uuid
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -13,7 +14,8 @@ from jinja2 import Undefined
 from flask import (Flask, flash, redirect, render_template, request, session,
                    url_for)
 from pymysql.constants.ER import DUP_ENTRY as ER_DUP_ENTRY, NO_REFERENCED_ROW_2 as ER_NO_REFERENCED_ROW_2
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.utils import secure_filename
 
 import database as db
 from config import Config
@@ -21,6 +23,23 @@ from config import Config
 app = Flask(__name__)
 app.config.from_object(Config)
 db.init_app(app)
+
+UPLOAD_DIR = os.path.join(app.root_path, "static", "uploads")
+ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+
+
+def _save_uploaded_image(file_storage, prefix="img"):
+    """Validate and save an uploaded image under static/uploads/; return relative static path or None."""
+    if not file_storage or not file_storage.filename:
+        return None
+    filename = secure_filename(file_storage.filename)
+    _, ext = os.path.splitext(filename.lower())
+    if ext not in ALLOWED_IMAGE_EXTS:
+        raise ValueError("Only PNG, JPG, JPEG, WEBP, and GIF images are allowed.")
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    unique_name = f"{prefix}_{uuid.uuid4().hex[:10]}{ext}"
+    file_storage.save(os.path.join(UPLOAD_DIR, unique_name))
+    return f"uploads/{unique_name}"
 
 # ------------------------------------------------------------------
 # Constants
@@ -41,7 +60,7 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 def inject_constants():
     return dict(GENDERS=GENDERS, BLOOD_GROUPS=BLOOD_GROUPS, AVAILABILITY=AVAILABILITY,
                 APPT_STATUS=APPT_STATUS, PAY_STATUS=PAY_STATUS, PAY_METHODS=PAY_METHODS,
-                today=date.today().isoformat())
+                today=date.today().isoformat(), site=db.get_site_settings())
 
 
 # ------------------------------------------------------------------
@@ -189,7 +208,30 @@ def require_login():
 
 @app.route("/index")
 def index():
-    return render_template("index.html")
+    cms_items = db.get_cms_items(active_only=True)
+    try:
+        dept_count = db.query_one("SELECT COUNT(*) AS n FROM departments")["n"]
+        doctor_count = db.query_one("SELECT COUNT(*) AS n FROM doctors")["n"]
+        available_doctors = db.query_one(
+            "SELECT COUNT(*) AS n FROM doctors WHERE availability = 'Available'"
+        )["n"]
+        departments = db.query_all(
+            "SELECT dept_name, location, doctor_count FROM v_department_summary "
+            "ORDER BY doctor_count DESC, dept_name LIMIT 6"
+        )
+    except pymysql.Error:
+        dept_count = doctor_count = available_doctors = 0
+        departments = []
+    return render_template(
+        "index.html",
+        cms_items=cms_items,
+        pub_stats={
+            "departments": dept_count,
+            "doctors": doctor_count,
+            "available": available_doctors,
+        },
+        pub_departments=departments,
+    )
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -215,6 +257,156 @@ def logout():
     session.clear()
     flash("You have been logged out.", "info")
     return redirect(url_for("login"))
+
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin_settings():
+    db.ensure_settings()
+    if request.method == "POST":
+        updates = {}
+        for key in db.DEFAULT_SETTINGS:
+            if key in ("show_theme_toggle", "show_reports_menu"):
+                updates[key] = "1" if request.form.get(key) == "1" else "0"
+            elif key in request.form:
+                updates[key] = request.form.get(key, "").strip()
+
+        try:
+            if request.form.get("clear_logo") == "1":
+                updates["logo_path"] = ""
+            logo_saved = _save_uploaded_image(request.files.get("logo_file"), "logo")
+            if logo_saved:
+                updates["logo_path"] = logo_saved
+
+            if request.form.get("clear_hero_image") == "1":
+                updates["hero_image_path"] = ""
+            hero_saved = _save_uploaded_image(request.files.get("hero_image_file"), "hero")
+            if hero_saved:
+                updates["hero_image_path"] = hero_saved
+        except ValueError as err:
+            flash(str(err), "danger")
+            return redirect(url_for("admin_settings"))
+
+        db.save_site_settings(updates)
+        flash("Site settings saved! Changes are live across the website.", "success")
+        return redirect(url_for("admin_settings"))
+    admin = db.query_one(
+        "SELECT admin_id, username, full_name FROM admin WHERE admin_id = %s",
+        (session["admin_id"],),
+    )
+    cms_items = db.get_cms_items(active_only=False)
+    return render_template("admin_settings.html", admin=admin, cms_items=cms_items)
+
+
+@app.route("/admin/cms/add", methods=["POST"])
+def admin_cms_add():
+    db.ensure_settings()
+    title = request.form.get("title", "").strip()
+    subtitle = request.form.get("subtitle", "").strip() or None
+    description = request.form.get("description", "").strip()
+    section = request.form.get("section", "service").strip() or "service"
+    icon = request.form.get("icon", "bi-heart-pulse-fill").strip() or "bi-heart-pulse-fill"
+    sort_order = parse_int(request.form.get("sort_order")) or 0
+    is_active = 1 if request.form.get("is_active") == "1" else 0
+
+    if not title or not description:
+        flash("Title and description are required for a public section item.", "danger")
+        return redirect(url_for("admin_settings"))
+
+    try:
+        image_path = _save_uploaded_image(request.files.get("image_file"), "cms")
+    except ValueError as err:
+        flash(str(err), "danger")
+        return redirect(url_for("admin_settings"))
+
+    db.execute(
+        "INSERT INTO cms_items (section, title, subtitle, description, icon, image_path, sort_order, is_active) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+        (section, title, subtitle, description, icon, image_path, sort_order, is_active),
+    )
+    flash(f"Added '{title}' to the public website.", "success")
+    return redirect(url_for("admin_settings"))
+
+
+@app.route("/admin/cms/<int:id>/edit", methods=["POST"])
+def admin_cms_edit(id):
+    item = db.query_one("SELECT * FROM cms_items WHERE item_id = %s", (id,))
+    if not item:
+        flash("Content item not found.", "warning")
+        return redirect(url_for("admin_settings"))
+
+    title = request.form.get("title", "").strip()
+    subtitle = request.form.get("subtitle", "").strip() or None
+    description = request.form.get("description", "").strip()
+    section = request.form.get("section", item["section"]).strip() or "service"
+    icon = request.form.get("icon", item["icon"]).strip() or "bi-heart-pulse-fill"
+    sort_order = parse_int(request.form.get("sort_order"))
+    if sort_order is None:
+        sort_order = item["sort_order"]
+    is_active = 1 if request.form.get("is_active") == "1" else 0
+
+    if not title or not description:
+        flash("Title and description are required.", "danger")
+        return redirect(url_for("admin_settings"))
+
+    image_path = item["image_path"]
+    if request.form.get("clear_image") == "1":
+        image_path = None
+    try:
+        uploaded = _save_uploaded_image(request.files.get("image_file"), "cms")
+        if uploaded:
+            image_path = uploaded
+    except ValueError as err:
+        flash(str(err), "danger")
+        return redirect(url_for("admin_settings"))
+
+    db.execute(
+        "UPDATE cms_items SET section=%s, title=%s, subtitle=%s, description=%s, "
+        "icon=%s, image_path=%s, sort_order=%s, is_active=%s WHERE item_id=%s",
+        (section, title, subtitle, description, icon, image_path, sort_order, is_active, id),
+    )
+    flash(f"Updated '{title}'.", "success")
+    return redirect(url_for("admin_settings"))
+
+
+@app.route("/admin/cms/<int:id>/delete", methods=["POST"])
+def admin_cms_delete(id):
+    db.execute("DELETE FROM cms_items WHERE item_id = %s", (id,))
+    flash("Content item deleted.", "info")
+    return redirect(url_for("admin_settings"))
+
+
+@app.route("/admin/profile", methods=["POST"])
+def admin_profile():
+    full_name = request.form.get("full_name", "").strip()
+    username = request.form.get("username", "").strip()
+    new_password = request.form.get("new_password", "")
+    errors = []
+    if not full_name:
+        errors.append("Full name is required.")
+    if not username or len(username) < 3:
+        errors.append("Username must be at least 3 characters.")
+    if new_password and len(new_password) < 6:
+        errors.append("New password must be at least 6 characters.")
+    if errors:
+        show_errors(errors)
+        return redirect(url_for("admin_settings"))
+
+    try:
+        if new_password:
+            db.execute(
+                "UPDATE admin SET full_name = %s, username = %s, password_hash = %s WHERE admin_id = %s",
+                (full_name, username, generate_password_hash(new_password), session["admin_id"]),
+            )
+        else:
+            db.execute(
+                "UPDATE admin SET full_name = %s, username = %s WHERE admin_id = %s",
+                (full_name, username, session["admin_id"]),
+            )
+        session["admin_name"] = full_name
+        flash("Admin profile updated successfully.", "success")
+    except pymysql.Error as err:
+        flash(db_error_message(err), "danger")
+    return redirect(url_for("admin_settings"))
 
 
 # ------------------------------------------------------------------
@@ -980,6 +1172,7 @@ def start_app():
         print("  3. Create the database:  python database.py --init\n")
         sys.exit(1)
     db.ensure_admin()
+    db.ensure_settings()
     app.run(debug=True)
 
 

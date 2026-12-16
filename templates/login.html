@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin Login - Hospital Management System</title>
+  <title>Admin Login - {{ site.site_name }}</title>
   <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/bootstrap-icons.min.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
@@ -13,8 +13,8 @@
   <div class="login-card">
     <div class="text-center mb-4">
       <div class="brand-icon mx-auto mb-2" style="width:60px;height:60px;font-size:2rem"><i class="bi bi-hospital"></i></div>
-      <h4 class="mb-0 text-primary fw-bold">MediCare HMS</h4>
-      <small class="text-muted">Hospital Management System</small>
+      <h4 class="mb-0 text-primary fw-bold">{{ site.site_name }}</h4>
+      <small class="text-muted">{{ site.site_subtitle }}</small>
     </div>
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for cat, msg in messages %}<div class="alert alert-{{ cat }} py-2">{{ msg }}</div>{% endfor %}

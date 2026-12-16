@@ -6,6 +6,9 @@ import os
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "hms-dev-secret-key-change-in-production")
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    MAX_CONTENT_LENGTH = 4 * 1024 * 1024  # 4 MB max upload size
 
     # MariaDB settings (defaults target XAMPP MariaDB on port 3307)
     DB_HOST = os.getenv("DB_HOST", "127.0.0.1")

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MediCare HMS - Hospital Management System</title>
+  <title>{{ site.site_name }} - {{ site.site_subtitle }}</title>
   <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/bootstrap-icons.min.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
@@ -17,15 +17,21 @@
 <body>
   <nav class="topbar px-4">
     <div class="d-flex align-items-center gap-2">
-      <div class="brand-icon" style="width:38px;height:38px;background:var(--brand);font-size:1.1rem;">
+      <div class="brand-icon" style="width:38px;height:38px;background:var(--brand);font-size:1.1rem;overflow:hidden;">
+        {% if site.logo_path %}
+        <img src="{{ url_for('static', filename=site.logo_path) }}" alt="{{ site.site_name }}" style="width:100%;height:100%;object-fit:cover;">
+        {% else %}
         <i class="bi bi-hospital"></i>
+        {% endif %}
       </div>
-      <span class="fw-bold" style="color:var(--ink);">MediCare HMS</span>
+      <span class="fw-bold" style="color:var(--ink);">{{ site.site_name }}</span>
     </div>
     <div class="d-flex align-items-center gap-2">
+      {% if site.show_theme_toggle == '1' %}
       <button type="button" class="theme-btn" id="themeToggle" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
         <i class="bi bi-moon-stars" id="themeIcon"></i>
       </button>
+      {% endif %}
       {% if session.get('admin_id') %}
       <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
       {% else %}
@@ -38,54 +44,114 @@
     <div class="welcome-banner p-4 p-md-5 mb-4 fade-up">
       <div class="row align-items-center g-4">
         <div class="col-lg-8">
-          <span class="welcome-pill mb-3"><i class="bi bi-shield-check"></i> Flask + MariaDB Healthcare Platform</span>
-          <h1 class="display-6 fw-bold mb-2">Comprehensive Hospital Management System</h1>
-          <p class="text-white-50 mb-4">
-            Centralized patient records, doctor scheduling, department management, automated billing,
-            and live MariaDB SQL analytics in one clean interface.
-          </p>
+          <span class="welcome-pill mb-3"><i class="bi bi-shield-check"></i> {{ site.hero_badge }}</span>
+          <h1 class="display-6 fw-bold mb-2">{{ site.hero_title }}</h1>
+          <p class="text-white-50 mb-4">{{ site.hero_description }}</p>
           <div class="d-flex flex-wrap gap-2">
             {% if session.get('admin_id') %}
             <a href="{{ url_for('dashboard') }}" class="btn welcome-btn"><i class="bi bi-speedometer2 me-1"></i>Open Dashboard</a>
-            <a href="{{ url_for('reports') }}" class="btn btn-outline-light"><i class="bi bi-database me-1"></i>SQL &amp; Reports</a>
             {% else %}
-            <a href="{{ url_for('login') }}" class="btn welcome-btn"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In to Dashboard</a>
+            <a href="{{ url_for('login') }}" class="btn welcome-btn"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In</a>
             {% endif %}
           </div>
         </div>
         <div class="col-lg-4 d-none d-lg-flex justify-content-center">
+          {% if site.hero_image_path %}
+          <img src="{{ url_for('static', filename=site.hero_image_path) }}" alt="{{ site.site_name }}" class="img-fluid rounded-4 shadow" style="max-height:220px;object-fit:cover;">
+          {% else %}
           <div class="p-4 rounded-4 text-center" style="background:rgba(255,255,255,0.14);backdrop-filter:blur(4px);">
             <i class="bi bi-heart-pulse display-3 d-block mb-2"></i>
-            <div class="fw-semibold">Caring for you, every day</div>
-            <small class="text-white-50">Powered by MariaDB 10.4</small>
+            <div class="fw-semibold">{{ site.tagline }}</div>
+            <small class="text-white-50">{{ site.hospital_phone }} &middot; {{ site.hospital_email }}</small>
           </div>
+          {% endif %}
         </div>
       </div>
     </div>
 
-    <div class="row g-3 fade-up">
+    <!-- Core Feature Cards -->
+    <div class="row g-3 fade-up mb-4">
       <div class="col-md-4">
         <div class="kpi-card">
           <div class="kpi-icon kpi-teal mb-3"><i class="bi bi-people-fill"></i></div>
-          <h5 class="fw-bold mb-1">Patient Management</h5>
-          <p class="small text-muted mb-0">Register patients, track blood groups, contact details, and full appointment &amp; billing history.</p>
+          <h5 class="fw-bold mb-1">{{ site.feature_1_title }}</h5>
+          <p class="small text-muted mb-0">{{ site.feature_1_desc }}</p>
         </div>
       </div>
       <div class="col-md-4">
         <div class="kpi-card">
           <div class="kpi-icon kpi-indigo mb-3"><i class="bi bi-calendar2-check-fill"></i></div>
-          <h5 class="fw-bold mb-1">Smart Scheduling</h5>
-          <p class="small text-muted mb-0">Book, reschedule, and track appointments with doctor availability and double-booking prevention.</p>
+          <h5 class="fw-bold mb-1">{{ site.feature_2_title }}</h5>
+          <p class="small text-muted mb-0">{{ site.feature_2_desc }}</p>
         </div>
       </div>
       <div class="col-md-4">
         <div class="kpi-card">
           <div class="kpi-icon kpi-mint mb-3"><i class="bi bi-receipt-cutoff"></i></div>
-          <h5 class="fw-bold mb-1">Billing &amp; SQL Reports</h5>
-          <p class="small text-muted mb-0">Generate itemized bills with automatic totals, printable invoices, and live MariaDB SQL reports.</p>
+          <h5 class="fw-bold mb-1">{{ site.feature_3_title }}</h5>
+          <p class="small text-muted mb-0">{{ site.feature_3_desc }}</p>
         </div>
       </div>
     </div>
+
+    <!-- Dynamic CMS Items (managed via /admin) -->
+    {% if cms_items %}
+    <div class="mb-4 fade-up">
+      <h4 class="fw-bold mb-3" style="color:var(--ink);">Services &amp; Highlights</h4>
+      <div class="row g-3">
+        {% for item in cms_items %}
+        <div class="col-md-4">
+          <div class="kpi-card">
+            {% if item.image_path %}
+            <img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.title }}" class="w-100 rounded-3 mb-3" style="height:140px;object-fit:cover;">
+            {% else %}
+            <div class="kpi-icon kpi-indigo mb-3"><i class="bi {{ item.icon }}"></i></div>
+            {% endif %}
+            {% if item.subtitle %}<div class="small fw-semibold mb-1" style="color:var(--brand);">{{ item.subtitle }}</div>{% endif %}
+            <h5 class="fw-bold mb-1">{{ item.title }}</h5>
+            <p class="small text-muted mb-0">{{ item.description }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Live MariaDB Hospital Directory Summary -->
+    <div class="card card-body fade-up mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-md-4">
+          <h5 class="fw-bold mb-1">Live Hospital Overview</h5>
+          <p class="small text-muted mb-0">Real-time department and doctor availability from MariaDB</p>
+        </div>
+        <div class="col-md-8">
+          <div class="row g-2 text-center">
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background:var(--surface-alt);">
+                <div class="fs-4 fw-bold" style="color:var(--brand);">{{ pub_stats.departments }}</div>
+                <small class="text-muted">Departments</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background:var(--surface-alt);">
+                <div class="fs-4 fw-bold" style="color:var(--brand);">{{ pub_stats.doctors }}</div>
+                <small class="text-muted">Doctors</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background:var(--surface-alt);">
+                <div class="fs-4 fw-bold text-success">{{ pub_stats.available }}</div>
+                <small class="text-muted">Available Now</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center small text-muted pt-3 border-top" style="border-color: var(--line) !important;">
+      {{ site.site_name }} &middot; {{ site.hospital_address }} &middot; {{ site.hospital_phone }} &middot; {{ site.hospital_email }}
+    </footer>
   </main>
 
   <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>

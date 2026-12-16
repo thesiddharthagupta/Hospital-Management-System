@@ -103,6 +103,31 @@ CREATE TABLE bills (
         REFERENCES appointments(appointment_id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------------------
+-- 7. SITE SETTINGS (dynamic CMS / Admin Panel configuration)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS site_settings (
+    setting_key   VARCHAR(80)  PRIMARY KEY,
+    setting_value TEXT         NOT NULL,
+    updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 8. CMS ITEMS (dynamic public website sections/services/highlights)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS cms_items (
+    item_id      INT AUTO_INCREMENT PRIMARY KEY,
+    section      VARCHAR(50)  NOT NULL DEFAULT 'service',
+    title        VARCHAR(120) NOT NULL,
+    subtitle     VARCHAR(120) NULL,
+    description  TEXT         NOT NULL,
+    icon         VARCHAR(60)  NOT NULL DEFAULT 'bi-heart-pulse-fill',
+    image_path   VARCHAR(255) NULL,
+    sort_order   INT          NOT NULL DEFAULT 0,
+    is_active    TINYINT(1)   NOT NULL DEFAULT 1,
+    created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 CREATE INDEX idx_appt_date    ON appointments(appointment_date);
 CREATE INDEX idx_appt_doctor  ON appointments(doctor_id);
 CREATE INDEX idx_appt_patient ON appointments(patient_id);

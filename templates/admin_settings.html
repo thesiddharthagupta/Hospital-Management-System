@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block content %}
+{{ page_head("Admin Panel & Site CMS", "Manage branding, images, landing page sections, and admin credentials live") }}
+
+<div class="row g-3 mb-4">
+  <!-- Site CMS & Settings Form -->
+  <div class="col-xl-8">
+    <form method="post" action="{{ url_for('admin_settings') }}" enctype="multipart/form-data" class="card card-body fade-up">
+      <h5 class="fw-bold mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Hospital Branding &amp; General</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-5">
+          <label class="form-label">Hospital / Brand Name</label>
+          <input type="text" class="form-control" name="site_name" value="{{ site.site_name }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Brand Subtitle</label>
+          <input type="text" class="form-control" name="site_subtitle" value="{{ site.site_subtitle }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Currency Symbol</label>
+          <input type="text" class="form-control" name="currency" value="{{ site.currency }}" maxlength="5">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Topbar Tagline</label>
+          <input type="text" class="form-control" name="tagline" value="{{ site.tagline }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Dashboard Subtitle</label>
+          <input type="text" class="form-control" name="dashboard_subtitle" value="{{ site.dashboard_subtitle }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Hospital Phone</label>
+          <input type="text" class="form-control" name="hospital_phone" value="{{ site.hospital_phone }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Hospital Email</label>
+          <input type="email" class="form-control" name="hospital_email" value="{{ site.hospital_email }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Hospital Address</label>
+          <input type="text" class="form-control" name="hospital_address" value="{{ site.hospital_address }}">
+        </div>
+      </div>
+
+      <hr class="my-2">
+      <h5 class="fw-bold my-3"><i class="bi bi-image me-2 text-primary"></i>Brand Logo &amp; Hero Image</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label">Hospital Logo (PNG/JPG/WEBP)</label>
+          <input type="file" class="form-control" name="logo_file" accept=".png,.jpg,.jpeg,.webp,.gif">
+          {% if site.logo_path %}
+          <div class="d-flex align-items-center gap-2 mt-2">
+            <img src="{{ url_for('static', filename=site.logo_path) }}" alt="Logo" style="height:36px;border-radius:8px;">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="clear_logo" value="1" id="clearLogo">
+              <label class="form-check-label small" for="clearLogo">Remove logo</label>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Hero Banner Image (PNG/JPG/WEBP)</label>
+          <input type="file" class="form-control" name="hero_image_file" accept=".png,.jpg,.jpeg,.webp,.gif">
+          {% if site.hero_image_path %}
+          <div class="d-flex align-items-center gap-2 mt-2">
+            <img src="{{ url_for('static', filename=site.hero_image_path) }}" alt="Hero" style="height:36px;border-radius:8px;">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="clear_hero_image" value="1" id="clearHero">
+              <label class="form-check-label small" for="clearHero">Remove hero image</label>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <hr class="my-2">
+      <h5 class="fw-bold my-3"><i class="bi bi-layout-text-window-reverse me-2 text-primary"></i>Landing Page (<code>/index</code>) Content</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-5">
+          <label class="form-label">Hero Badge</label>
+          <input type="text" class="form-control" name="hero_badge" value="{{ site.hero_badge }}">
+        </div>
+        <div class="col-md-7">
+          <label class="form-label">Hero Title</label>
+          <input type="text" class="form-control" name="hero_title" value="{{ site.hero_title }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Hero Description</label>
+          <textarea class="form-control" name="hero_description" rows="2">{{ site.hero_description }}</textarea>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Feature 1 Title</label>
+          <input type="text" class="form-control mb-2" name="feature_1_title" value="{{ site.feature_1_title }}">
+          <textarea class="form-control form-control-sm" name="feature_1_desc" rows="2">{{ site.feature_1_desc }}</textarea>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Feature 2 Title</label>
+          <input type="text" class="form-control mb-2" name="feature_2_title" value="{{ site.feature_2_title }}">
+          <textarea class="form-control form-control-sm" name="feature_2_desc" rows="2">{{ site.feature_2_desc }}</textarea>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Feature 3 Title</label>
+          <input type="text" class="form-control mb-2" name="feature_3_title" value="{{ site.feature_3_title }}">
+          <textarea class="form-control form-control-sm" name="feature_3_desc" rows="2">{{ site.feature_3_desc }}</textarea>
+        </div>
+      </div>
+
+      <hr class="my-2">
+      <h5 class="fw-bold my-3"><i class="bi bi-toggles me-2 text-primary"></i>Interface Toggles</h5>
+      <div class="d-flex flex-wrap gap-4 mb-4">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="swTheme" name="show_theme_toggle" value="1" {{ 'checked' if site.show_theme_toggle == '1' }}>
+          <label class="form-check-label" for="swTheme">Show Dark / Light Mode Toggle</label>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="swReports" name="show_reports_menu" value="1" {{ 'checked' if site.show_reports_menu == '1' }}>
+          <label class="form-check-label" for="swReports">Show SQL &amp; Reports Menu</label>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Save All Site Settings</button>
+        <a href="{{ url_for('index') }}" target="_blank" class="btn btn-outline-primary"><i class="bi bi-box-arrow-up-right me-1"></i>Preview Public Website</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Admin Account & Security -->
+  <div class="col-xl-4">
+    <form method="post" action="{{ url_for('admin_profile') }}" class="card card-body fade-up">
+      <h5 class="fw-bold mb-3"><i class="bi bi-person-lock me-2 text-primary"></i>Admin Account</h5>
+      <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-control" name="full_name" value="{{ admin.full_name if admin else session.admin_name }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" class="form-control" name="username" value="{{ admin.username if admin else 'admin' }}" required minlength="3">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">New Password <small class="text-muted">(leave blank to keep current)</small></label>
+        <input type="password" class="form-control" name="new_password" minlength="6" placeholder="Min 6 characters">
+      </div>
+      <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-key me-1"></i>Update Admin Credentials</button>
+      <hr class="my-3">
+      <div class="small text-muted">
+        <div><strong>Login URL:</strong> <code>/login</code></div>
+        <div><strong>Protected Admin Panel:</strong> <code>/admin</code></div>
+        <div><strong>Public Website:</strong> <code>/index</code></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Dynamic Public Website Sections (CRUD) -->
+<div class="card fade-up">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-grid-1x2 me-2 text-primary"></i>Dynamic Public Website Content (Services &amp; Highlights)</span>
+    <span class="badge-soft b-blue">{{ cms_items|length }} items</span>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('admin_cms_add') }}" enctype="multipart/form-data" class="row g-2 align-items-end mb-4 p-3 rounded-3" style="background: var(--surface-alt); border: 1px solid var(--line);">
+      <div class="col-md-3">
+        <label class="form-label small">Title *</label>
+        <input type="text" class="form-control form-control-sm" name="title" placeholder="e.g. 24/7 Emergency Care" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Category / Subtitle</label>
+        <input type="text" class="form-control form-control-sm" name="subtitle" placeholder="e.g. Service">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Icon Class</label>
+        <input type="text" class="form-control form-control-sm" name="icon" value="bi-heart-pulse-fill">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Image (optional)</label>
+        <input type="file" class="form-control form-control-sm" name="image_file" accept=".png,.jpg,.jpeg,.webp,.gif">
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small">Order</label>
+        <input type="number" class="form-control form-control-sm" name="sort_order" value="0">
+      </div>
+      <div class="col-md-2">
+        <div class="form-check form-switch mb-1">
+          <input class="form-check-input" type="checkbox" name="is_active" value="1" id="newActive" checked>
+          <label class="form-check-label small" for="newActive">Visible</label>
+        </div>
+      </div>
+      <div class="col-md-10">
+        <input type="text" class="form-control form-control-sm" name="description" placeholder="Short description displayed on the public website..." required>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg me-1"></i>Add Item</button>
+      </div>
+    </form>
+
+    {% if cms_items %}
+    <div class="row g-3">
+      {% for item in cms_items %}
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 border" style="border-color: var(--line) !important;">
+          <form method="post" action="{{ url_for('admin_cms_edit', id=item.item_id) }}" enctype="multipart/form-data">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-soft {{ 'b-green' if item.is_active else 'b-grey' }}">{{ 'Active' if item.is_active else 'Hidden' }}</span>
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" name="is_active" value="1" {{ 'checked' if item.is_active }}>
+                <label class="form-check-label small">Visible</label>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <input type="text" class="form-control form-control-sm" name="title" value="{{ item.title }}" required>
+              </div>
+              <div class="col-3">
+                <input type="text" class="form-control form-control-sm" name="subtitle" value="{{ item.subtitle or '' }}" placeholder="Subtitle">
+              </div>
+              <div class="col-3">
+                <input type="number" class="form-control form-control-sm" name="sort_order" value="{{ item.sort_order }}" title="Sort order">
+              </div>
+              <div class="col-6">
+                <input type="text" class="form-control form-control-sm" name="icon" value="{{ item.icon }}" placeholder="bi-heart-pulse-fill">
+              </div>
+              <div class="col-6">
+                <input type="file" class="form-control form-control-sm" name="image_file" accept=".png,.jpg,.jpeg,.webp,.gif">
+              </div>
+              <div class="col-12">
+                <textarea class="form-control form-control-sm" name="description" rows="2" required>{{ item.description }}</textarea>
+              </div>
+            </div>
+            {% if item.image_path %}
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.title }}" style="height:32px;border-radius:6px;">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="clear_image" value="1" id="clr{{ item.item_id }}">
+                <label class="form-check-label small" for="clr{{ item.item_id }}">Remove image</label>
+              </div>
+            </div>
+            {% endif %}
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-save me-1"></i>Update</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                      data-url="{{ url_for('admin_cms_delete', id=item.item_id) }}" data-name="{{ item.title }}">
+                <i class="bi bi-trash me-1"></i>Delete
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-3 small">No custom public items yet. Add one above to display it live on <code>/index</code>.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
